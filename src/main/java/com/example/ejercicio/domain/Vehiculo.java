@@ -6,6 +6,7 @@ import lombok.Data;
 /**
  * ENTIDAD Vehiculo: tabla "vehiculo". La llave es la placa.
  * Si al hacer una reserva la placa no existe, se crea aquí con el cliente y el tipo elegidos.
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
@@ -36,6 +37,7 @@ public class Vehiculo {
     @Column(name = "estado_vehiculo")
     private Boolean estado = true;
 
+    // true si está activo. Un estado NULL en la base también se toma como activo
     public boolean isActivo() {
         return !Boolean.FALSE.equals(estado);
     }

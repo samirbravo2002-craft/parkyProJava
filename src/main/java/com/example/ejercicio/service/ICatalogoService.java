@@ -13,6 +13,7 @@ import com.example.ejercicio.domain.TipoVehiculo;
  */
 public interface ICatalogoService {
 
+    // Constantes compartidas con ServicioController y servicios.html (campo "categoria")
     String CAT_PARQUEADERO = "PARQUEADERO";
     String CAT_LAVADO = "LAVADO";
     List<String> TIPOS_COBRO = List.of("HORA", "DIA", "MES");

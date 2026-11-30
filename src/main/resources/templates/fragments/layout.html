@@ -8,6 +8,15 @@
       ... contenido ...
       <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
     El encabezado incluye el dashboard, por eso se ve SIEMPRE arriba al cambiar de sección.
+
+    Fragmentos de este archivo:
+      head(titulo)        -> <head> con Bootstrap y estilos comunes
+      header(seccion)     -> barra superior + dashboard + menú de secciones + mensajes
+      dashboard           -> cuadros de cupos e ingresos (también lo devuelve /dashboard/fragmento)
+      mensajes            -> alertas "ok" / "error" que mandan los controladores
+      reservasTabs(activa)-> pestañas Nueva reserva / Historial
+      scripts             -> Bootstrap JS + recarga automática del dashboard cada 15 s
+    Las variables dash, usuarioActual y puedeOperar las agrega ModeloGlobal.java.
 -->
 
 <!-- ===================== HEAD (estilos comunes) ===================== -->
@@ -18,7 +27,17 @@
     <title th:text="${titulo} + ' - ParkyPro'">ParkyPro</title>
     <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Aplica el modo oscuro guardado ANTES de pintar la página (evita un destello blanco) -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('parkypro-tema') === 'dark') {
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                }
+            } catch (e) { /* sin almacenamiento: queda en modo claro */ }
+        })();
+    </script>
     <style>
         body {
             background-color: #eef1f6;
@@ -33,7 +52,8 @@
 
         /* ---- Dashboard ---- */
         .dash-wrap {
-            background: linear-gradient(135deg, #0a192f 0%, #173a6e 100%);
+            background-color: #121212;
+            border-bottom: 4px solid #ffc107;
         }
 
         .kpi {
@@ -73,11 +93,6 @@
         .kpi .progress {
             height: 8px;
             background: rgba(255, 255, 255, 0.15);
-        }
-
-        .kpi-icono {
-            color: #ffc107;
-            font-size: 1.4rem;
         }
 
         .kpi-dinero .valor {
@@ -149,7 +164,7 @@
         }
 
         .table-custom th {
-            background-color: #0a192f !important;
+            background-color: #121212 !important;
             color: #ffffff !important;
             white-space: nowrap;
         }
@@ -167,6 +182,144 @@
             border: none;
             border-radius: 1rem;
             box-shadow: 0 15px 35px rgba(10, 25, 47, 0.18);
+        }
+
+        /* El pie siempre queda abajo, aunque la página tenga poco contenido */
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pie {
+            margin-top: auto;
+        }
+
+        /* ---- Pie de página ---- */
+        .pie {
+            background-color: #121212;
+            border-top: 4px solid #ffc107;
+            color: #c9ced6;
+        }
+
+        .pie h6 {
+            color: #ffc107;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 1rem;
+        }
+
+        .pie a {
+            color: #c9ced6;
+            text-decoration: none;
+        }
+
+        .pie a:hover {
+            color: #ffc107;
+        }
+
+        .pie .columna {
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .pie .icono-redondo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+        }
+
+        .pie .icono-redondo:hover {
+            border-color: #ffc107;
+        }
+
+        .pie .copy {
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: .85rem;
+        }
+
+        /* En pantallas pequeñas las columnas del pie van una debajo de otra */
+        @media (max-width: 767.98px) {
+            .pie .columna {
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.15);
+                padding-top: 1.25rem;
+            }
+        }
+
+        /* ---- Cajas grises claras (resumen del pago, código del voucher) ---- */
+        .caja-suave {
+            background-color: #f4f6fa;
+        }
+
+        /* ===================== MODO OSCURO =====================
+           Bootstrap 5.3 cambia casi todo solo con data-bs-theme="dark" en <html>
+           (lo pone el botón "Modo oscuro"). Aquí se ajustan los colores propios. */
+        [data-bs-theme="dark"] body {
+            background-color: #0d0f12;
+        }
+
+        [data-bs-theme="dark"] .text-dark {
+            color: var(--bs-body-color) !important;
+        }
+
+        [data-bs-theme="dark"] .bg-white {
+            background-color: var(--bs-body-bg) !important;
+        }
+
+        [data-bs-theme="dark"] .caja-suave {
+            background-color: #2b3035;
+        }
+
+        [data-bs-theme="dark"] .card-panel,
+        [data-bs-theme="dark"] .card-custom {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-bs-theme="dark"] .card-panel[style*="#121212"] {
+            border-color: #3a3f45 !important;
+        }
+
+        [data-bs-theme="dark"] .nav-secciones .nav-link {
+            background: #1e2227;
+            border-color: #343a40;
+            color: #e9ecef;
+        }
+
+        [data-bs-theme="dark"] .nav-secciones .nav-link:hover {
+            background: #2b2a1e;
+        }
+
+        [data-bs-theme="dark"] .nav-secciones .nav-link.active {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #121212;
+        }
+
+        [data-bs-theme="dark"] .nav-tabs .nav-link {
+            color: #adb5bd;
+        }
+
+        [data-bs-theme="dark"] .nav-tabs .nav-link.active {
+            color: #fff;
+            background-color: var(--bs-body-bg);
+        }
+
+        /* Botones negros con borde (Carro/Moto, métodos de pago, Salida) */
+        [data-bs-theme="dark"] .btn-outline-dark {
+            --bs-btn-color: #dee2e6;
+            --bs-btn-border-color: #6c757d;
+            --bs-btn-hover-color: #121212;
+            --bs-btn-hover-bg: #ffc107;
+            --bs-btn-hover-border-color: #ffc107;
+            --bs-btn-active-color: #121212;
+            --bs-btn-active-bg: #ffc107;
+            --bs-btn-active-border-color: #ffc107;
         }
 
         /* ---- Impresión (voucher): solo se imprime el comprobante ---- */
@@ -193,20 +346,28 @@
     <div th:fragment="header(seccion)" class="no-print">
 
         <nav class="navbar navbar-dark navbar-custom px-4 py-3 shadow-sm">
-            <div class="container-fluid">
+            <div class="container-fluid position-relative">
                 <span class="navbar-brand mb-0 h1 fw-bold d-flex align-items-center">
                     <img th:src="@{/img/logo.png}" alt="ParkyPro" height="36" class="me-2"> ParkyPro
-                    <small class="text-secondary fw-normal fs-6 ms-1">Control</small>
                 </span>
+                <!-- "Control" centrado en la barra -->
+                <span class="position-absolute top-50 start-50 translate-middle text-secondary fw-semibold"
+                    style="font-size: 2.25rem; letter-spacing: .05em;">Control</span>
                 <div class="d-flex align-items-center text-white">
                     <span class="me-3 small">
-                        <i class="bi bi-person-circle text-warning"></i>
-                        Usuario: <b th:text="${usuarioActual}"></b>
+                        <b th:text="${usuarioActual}"></b>
                     </span>
-                    <form th:action="@{/logout}" method="post" class="m-0">
-                        <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i>
-                            Salir</button>
-                    </form>
+                    <!-- Botón de modo oscuro justo encima de "Salir" -->
+                    <div class="d-flex flex-column gap-1">
+                        <button type="button" class="btn btn-outline-warning btn-sm text-nowrap" id="btnTema"
+                            title="Cambiar entre modo claro y oscuro">
+                            <i class="bi bi-moon-stars-fill me-1"></i><span>Modo oscuro</span>
+                        </button>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                                Salir</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -224,17 +385,17 @@
                 <li class="nav-item" th:if="${puedeOperar}">
                     <a class="nav-link" th:classappend="${seccion == 'reservas'} ? 'active'"
                         th:href="@{/reservas/nueva}">
-                        <i class="bi bi-calendar-check"></i> Reservas
+                        Reservas
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:classappend="${seccion == 'agregar'} ? 'active'" th:href="@{/agregar}">
-                        <i class="bi bi-people"></i> Agregar
+                        Agregar
                     </a>
                 </li>
                 <li class="nav-item" th:if="${puedeOperar}">
                     <a class="nav-link" th:classappend="${seccion == 'servicios'} ? 'active'" th:href="@{/servicios}">
-                        <i class="bi bi-tags"></i> Servicios
+                        Servicios
                     </a>
                 </li>
             </ul>
@@ -252,8 +413,6 @@
                 <div class="kpi">
                     <div class="d-flex justify-content-between align-items-start">
                         <span class="etiqueta" th:text="'Cupos ' + ${t.nombre}">Cupos</span>
-                        <i class="bi kpi-icono"
-                            th:classappend="${#strings.containsIgnoreCase(t.nombre, 'moto')} ? 'bi-bicycle' : 'bi-car-front-fill'"></i>
                     </div>
                     <div class="valor">
                         <span th:text="${t.ocupados}">0</span><small> / <span th:text="${t.capacidad}">0</span></small>
@@ -271,7 +430,6 @@
                 <div class="kpi">
                     <div class="d-flex justify-content-between align-items-start">
                         <span class="etiqueta">En el parqueadero</span>
-                        <i class="bi bi-p-circle-fill kpi-icono"></i>
                     </div>
                     <div class="valor" th:text="${dash.totalOcupados}">0</div>
                     <div class="sub">vehículos ahora</div>
@@ -282,7 +440,6 @@
                 <div class="kpi">
                     <div class="d-flex justify-content-between align-items-start">
                         <span class="etiqueta">Cupos libres</span>
-                        <i class="bi bi-check-circle-fill kpi-icono"></i>
                     </div>
                     <div class="valor" th:text="${dash.totalDisponibles}">0</div>
                     <div class="sub">de <span th:text="${dash.totalCapacidad}">0</span> en total</div>
@@ -293,29 +450,80 @@
                 <div class="kpi kpi-dinero">
                     <div class="d-flex justify-content-between align-items-start">
                         <span class="etiqueta">Ingresos de hoy</span>
-                        <i class="bi bi-cash-coin kpi-icono"></i>
                     </div>
                     <div class="valor"
                         th:text="'$' + ${#numbers.formatDecimal(dash.ingresosHoy, 1, 'POINT', 0, 'COMMA')}">$0</div>
                     <div class="sub"><span th:text="${dash.reservasHoy}">0</span> reservas hoy
-                        &middot; <i class="bi bi-arrow-repeat"></i> <span id="dash-hora"></span></div>
+                        &middot; <span id="dash-hora"></span></div>
                 </div>
             </div>
 
         </div>
     </div>
 
+    <!-- ===================== PIE DE PÁGINA (todas las pantallas, también inicio.html) ===================== -->
+    <footer th:fragment="pie" class="pie pt-5 no-print">
+        <div class="container-xl px-3">
+
+            <div class="d-flex align-items-center mb-4">
+                <img th:src="@{/img/logo.png}" alt="" height="36" class="me-2">
+                <span class="text-white fw-bold fs-4">ParkyPro</span>
+            </div>
+
+            <div class="row g-4 pb-4">
+                <!-- Ubicación -->
+                <div class="col-md-3">
+                    <h6>Ubicación</h6>
+                    <p class="mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Calle 45 # 13-28</p>
+                    <p class="mb-1 ps-4">Bogotá, Colombia</p>
+                    <p class="mb-0 ps-4 small">Lunes a domingo, 6:00 a. m. – 10:00 p. m.</p>
+                </div>
+
+                <!-- Contacto -->
+                <div class="col-md-3 columna">
+                    <h6>Contacto</h6>
+                    <p class="mb-2"><i class="bi bi-telephone-fill text-warning me-2"></i>+57 300 123 4567</p>
+                    <p class="mb-2"><i class="bi bi-whatsapp text-warning me-2"></i>+57 601 745 2310</p>
+                    <p class="mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>servicio@parkypro.com</p>
+                </div>
+
+                <!-- Legal -->
+                <div class="col-md-3 columna">
+                    <h6>Legal</h6>
+                    <p class="mb-2"><a href="#"><i class="bi bi-file-earmark-text me-2"></i>Términos y condiciones</a></p>
+                    <p class="mb-0"><a href="#"><i class="bi bi-shield-check me-2"></i>Políticas de privacidad</a></p>
+                </div>
+
+                <!-- Descargar App + redes -->
+                <div class="col-md-3 columna">
+                    <h6>Descarga la App</h6>
+                    <div class="d-flex gap-2 mb-4">
+                        <a href="#" class="icono-redondo" title="Google Play"><i class="bi bi-google-play"></i></a>
+                        <a href="#" class="icono-redondo" title="App Store"><i class="bi bi-apple"></i></a>
+                    </div>
+                    <h6>Síguenos</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="icono-redondo" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="icono-redondo" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copy text-center py-3">
+                © 2026 ParkyPro. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
     <!-- ===================== MENSAJES (éxito / error) ===================== -->
     <div th:fragment="mensajes" class="container-xxl mt-3 no-print">
         <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-0" role="alert"
             th:if="${ok}">
-            <i class="bi bi-check-circle-fill me-2"></i>
             <div th:text="${ok}"></div>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-0" role="alert"
             th:if="${error}">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
             <div th:text="${error}"></div>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
@@ -325,12 +533,12 @@
     <ul th:fragment="reservasTabs(activa)" class="nav nav-tabs mb-4 no-print">
         <li class="nav-item">
             <a class="nav-link" th:classappend="${activa == 'nueva'} ? 'active'" th:href="@{/reservas/nueva}">
-                <i class="bi bi-plus-circle"></i> Nueva reserva
+                Nueva reserva
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" th:classappend="${activa == 'historial'} ? 'active'" th:href="@{/reservas}">
-                <i class="bi bi-receipt"></i> Historial de reservas
+                Historial de reservas
             </a>
         </li>
     </ul>
@@ -338,6 +546,101 @@
     <!-- ===================== SCRIPTS (Bootstrap + actualización del dashboard) ===================== -->
     <th:block th:fragment="scripts">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            /*
+             * Modo oscuro: el botón #btnTema (encima de "Salir") cambia data-bs-theme en <html>
+             * y lo guarda en el navegador, así se mantiene en todas las vistas.
+             * Al imprimir (voucher) se pasa a modo claro un momento para que salga en papel blanco.
+             */
+            (function () {
+                var raiz = document.documentElement;
+                var btn = document.getElementById('btnTema');
+
+                function oscuro() { return raiz.getAttribute('data-bs-theme') === 'dark'; }
+
+                function pintarBoton() {
+                    if (!btn) { return; }
+                    btn.querySelector('i').className = oscuro() ? 'bi bi-sun-fill me-1' : 'bi bi-moon-stars-fill me-1';
+                    btn.querySelector('span').textContent = oscuro() ? 'Modo claro' : 'Modo oscuro';
+                }
+
+                function aplicar(tema) {
+                    raiz.setAttribute('data-bs-theme', tema);
+                    try { localStorage.setItem('parkypro-tema', tema); } catch (e) { /* sin almacenamiento */ }
+                    pintarBoton();
+                }
+
+                if (btn) {
+                    btn.addEventListener('click', function () { aplicar(oscuro() ? 'light' : 'dark'); });
+                }
+                pintarBoton();
+
+                var temaAntesDeImprimir = null;
+                window.addEventListener('beforeprint', function () {
+                    temaAntesDeImprimir = raiz.getAttribute('data-bs-theme');
+                    raiz.setAttribute('data-bs-theme', 'light');
+                });
+                window.addEventListener('afterprint', function () {
+                    if (temaAntesDeImprimir) { raiz.setAttribute('data-bs-theme', temaAntesDeImprimir); }
+                });
+            })();
+        </script>
+        <script>
+            /*
+             * Validación de datos al escribir. Cada campo dice qué acepta con data-solo:
+             *   letras    -> letras (con tildes y ñ) y espacios   (nombres, apellidos)
+             *   numeros   -> solo dígitos                         (celular, documento)
+             *   alfanum   -> letras y números, sin espacios       (referencias)
+             *   texto     -> letras, números y espacios           (nombres de servicios)
+             *   documento -> solo dígitos; letras solo si el select de data-tipo-doc es Pasaporte
+             * Lo que no se permite se borra apenas se escribe o se pega.
+             * El servidor vuelve a validar todo (anotaciones @Pattern y controladores).
+             */
+            (function () {
+                var reglas = {
+                    letras: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g,
+                    numeros: /[^0-9]/g,
+                    alfanum: /[^A-Za-z0-9]/g,
+                    texto: /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ]/g
+                };
+
+                function regla(el) {
+                    var tipo = el.getAttribute('data-solo');
+                    if (tipo === 'documento') {
+                        var sel = document.getElementById(el.getAttribute('data-tipo-doc'));
+                        return (sel && sel.value === 'PAS') ? reglas.alfanum : reglas.numeros;
+                    }
+                    return reglas[tipo];
+                }
+
+                function limpiar(el) {
+                    var r = regla(el);
+                    if (!r) { return; }
+                    var limpio = el.value.replace(r, '').replace(/  +/g, ' ');
+                    if (el.getAttribute('data-solo') === 'letras' || el.getAttribute('data-solo') === 'texto') {
+                        limpio = limpio.replace(/^ /, '');   // sin espacio al inicio
+                    }
+                    if (limpio !== el.value) { el.value = limpio; }
+                }
+
+                document.addEventListener('input', function (e) {
+                    if (e.target.matches && e.target.matches('[data-solo]')) { limpiar(e.target); }
+                });
+
+                // Al cambiar el tipo de documento se vuelve a revisar el número
+                document.addEventListener('change', function (e) {
+                    if (!e.target.id) { return; }
+                    document.querySelectorAll('[data-tipo-doc="' + e.target.id + '"]').forEach(limpiar);
+                });
+
+                // Campos numéricos (costo, monto): no aceptan e, +, - ni punto
+                document.addEventListener('keydown', function (e) {
+                    if (e.target.type === 'number' && ['e', 'E', '+', '-', '.', ','].indexOf(e.key) !== -1) {
+                        e.preventDefault();
+                    }
+                });
+            })();
+        </script>
         <script th:inline="javascript">
             (function () {
                 var url = /*[[@{/dashboard/fragmento}]]*/ '/dashboard/fragmento';

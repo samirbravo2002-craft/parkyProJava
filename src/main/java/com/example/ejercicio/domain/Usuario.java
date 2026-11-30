@@ -9,6 +9,7 @@ import lombok.ToString;
  * Aquí están los datos personales (nombre, correo, celular) y la contraseña.
  * Se inicia sesión con el CORREO (correo_usuario) y la contraseña (contrasenia).
  * Un cliente también es un usuario (con rol CLIENTE), pero el cliente NO entra a este módulo.
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
@@ -47,10 +48,12 @@ public class Usuario {
     @Column(name = "estado_usuario")
     private Boolean estado = true;
 
+    // true si está activo. Un estado NULL en la base también se toma como activo
     public boolean isActivo() {
         return !Boolean.FALSE.equals(estado);
     }
 
+    // "Nombre Apellido" sin espacios de más (se muestra en el encabezado y en las listas)
     public String getNombreCompleto() {
         String n = nombre == null ? "" : nombre.trim();
         String a = apellido == null ? "" : apellido.trim();

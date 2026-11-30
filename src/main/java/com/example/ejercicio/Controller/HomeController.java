@@ -22,6 +22,13 @@ import jakarta.validation.Valid;
 /**
  * Sección "Agregar": clientes y limpiadores (ver, crear, editar, eliminar).
  * El usuarioActual y el dashboard los agrega ModeloGlobal a todas las pantallas.
+ *
+ * Patrón que siguen los métodos:
+ *  - GET  -> carga datos en el Model y devuelve el nombre de la plantilla (templates/xxx.html).
+ *  - POST -> guarda o elimina y hace "redirect:" (patrón Post/Redirect/Get) para que
+ *            recargar la página no repita la acción. Los avisos viajan como flash
+ *            attributes ("ok" / "error") y los muestra el fragmento "mensajes" del layout.
+ * También atiende GET /login (la pantalla de inicio de sesión).
  */
 @Controller
 public class HomeController {
@@ -32,12 +39,13 @@ public class HomeController {
     @Autowired
     private ILimpiadorService limpiadorService;
 
-    // Página de inicio después del login
+    // Página de inicio pública (templates/inicio.html). Se ve con o sin sesión
     @GetMapping("/")
     public String index() {
-        return "redirect:/reservas/nueva";
+        return "inicio";
     }
 
+    // Lista de clientes y de limpiadores (templates/agregar.html)
     @GetMapping("/agregar")
     public String agregar(Model model) {
         model.addAttribute("listaClientes", clienteService.listarClientes());
@@ -47,6 +55,7 @@ public class HomeController {
 
     // ===================== CLIENTE =====================
 
+    // Ficha de un cliente con sus vehículos (templates/detalle.html). id = número de documento
     @GetMapping("/detalle")
     public String detalle(@RequestParam("id") Integer id, Model model) {
         Cliente cliente = clienteService.buscarClientePorId(id);
@@ -58,12 +67,14 @@ public class HomeController {
         return "detalle";
     }
 
+    // Formulario vacío (templates/form.html). ClienteForm.nuevo = true
     @GetMapping("/nuevoCliente")
     public String nuevoCliente(Model model) {
         model.addAttribute("cliente", new ClienteForm());
         return "form";
     }
 
+    // Mismo formulario, precargado con los datos del cliente (nuevo = false)
     @GetMapping("/editarCliente")
     public String editarCliente(@RequestParam("id") Integer id, Model model) {
         Cliente cliente = clienteService.buscarClientePorId(id);
@@ -74,10 +85,15 @@ public class HomeController {
         return "form";
     }
 
+    // Crea o actualiza un cliente.
+    // @Valid revisa las anotaciones de ClienteForm (@NotBlank, @Email...); si algo falla se
+    // vuelve a mostrar el formulario con los errores. Los errores de negocio (documento o
+    // correo repetido) llegan como IllegalArgumentException desde ClienteService.
     // BindingResult debe ir justo después del objeto validado.
     @PostMapping("/guardarCliente")
     public String guardarCliente(@Valid @ModelAttribute("cliente") ClienteForm cliente,
                                  BindingResult resultado, RedirectAttributes ra) {
+        validarContrasenia(cliente, resultado);
         if (resultado.hasErrors()) {
             return "form";
         }
@@ -94,6 +110,29 @@ public class HomeController {
         return "redirect:/agregar";
     }
 
+    // Reglas de la contraseña del cliente:
+    //  - obligatoria al crear; al editar, vacía = se conserva la actual
+    //  - 8 a 64 caracteres, con al menos una letra y un número
+    //  - la confirmación debe ser igual
+    private void validarContrasenia(ClienteForm f, BindingResult resultado) {
+        String clave = f.getContrasenia();
+        if (clave == null || clave.isEmpty()) {
+            if (f.isNuevo()) {
+                resultado.rejectValue("contrasenia", "requerida", "Escribe la contraseña");
+            }
+            return;
+        }
+        if (clave.length() < 8 || clave.length() > 64) {
+            resultado.rejectValue("contrasenia", "largo", "Debe tener entre 8 y 64 caracteres");
+        } else if (!clave.matches(".*[A-Za-zÁÉÍÓÚÜÑáéíóúüñ].*") || !clave.matches(".*[0-9].*")) {
+            resultado.rejectValue("contrasenia", "formato", "Debe tener al menos una letra y un número");
+        }
+        if (!clave.equals(f.getConfirmarContrasenia())) {
+            resultado.rejectValue("confirmarContrasenia", "distinta", "Las contraseñas no coinciden");
+        }
+    }
+
+    // Elimina un cliente; ClienteService lo impide si tiene vehículos o reservas
     @PostMapping("/eliminarCliente")
     public String eliminarCliente(@RequestParam("id") Integer id, RedirectAttributes ra) {
         try {
@@ -109,6 +148,7 @@ public class HomeController {
 
     // ===================== LIMPIADOR =====================
 
+    // Ficha de un limpiador (templates/detalleLimp.html)
     @GetMapping("/detalleLimp")
     public String detalleLimp(@RequestParam("id") Integer id, Model model) {
         Limpiador limpiador = limpiadorService.buscarLimpiadorPorId(id);
@@ -119,12 +159,14 @@ public class HomeController {
         return "detalleLimp";
     }
 
+    // Formulario vacío de limpiador (templates/formLimp.html). Aquí sí se usa la entidad directamente
     @GetMapping("/nuevoLimpiador")
     public String nuevoLimpiador(Model model) {
         model.addAttribute("limpiador", new Limpiador());
         return "formLimp";
     }
 
+    // Mismo formulario con los datos del limpiador (idLimpiador va oculto en el form)
     @GetMapping("/editarLimpiador")
     public String editarLimpiador(@RequestParam("id") Integer id, Model model) {
         Limpiador limpiador = limpiadorService.buscarLimpiadorPorId(id);
@@ -135,9 +177,15 @@ public class HomeController {
         return "formLimp";
     }
 
+    // Crea o actualiza un limpiador; un correo repetido se marca como error en el campo "correo"
     @PostMapping("/guardarLimpiador")
     public String guardarLimpiador(@Valid @ModelAttribute("limpiador") Limpiador limpiador,
                                    BindingResult resultado, RedirectAttributes ra) {
+        // Solo el pasaporte puede llevar letras; los demás documentos son solo números
+        String doc = limpiador.getNumeroDocumento();
+        if (doc != null && !"PAS".equals(limpiador.getTipoDocumento()) && !doc.matches("^[0-9]{3,20}$")) {
+            resultado.rejectValue("numeroDocumento", "numeroDocumento", "Solo números (solo el pasaporte admite letras)");
+        }
         if (resultado.hasErrors()) {
             return "formLimp";
         }
@@ -154,6 +202,7 @@ public class HomeController {
         return "redirect:/agregar";
     }
 
+    // Elimina un limpiador (si la base tiene registros que lo usan, se muestra un error)
     @PostMapping("/eliminarLimpiador")
     public String eliminarLimpiador(@RequestParam("id") Integer id, RedirectAttributes ra) {
         try {

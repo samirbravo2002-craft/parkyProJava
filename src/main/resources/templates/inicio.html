@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+    PÁGINA DE INICIO (GET / -> HomeController.index). Es pública: se ve sin iniciar sesión.
+    Estructura: barra superior (logo + Login/Registrarse), imagen principal a la izquierda,
+    tres tarjetas de servicios a la derecha (parqueadero, reserva, lavado) y pie de página.
+    Las imágenes están en static/img. Si ya hay sesión (usuarioActual lo pone ModeloGlobal)
+    se muestra "Ir al panel" en lugar de Login / Registrarse.
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkyPro - Parqueadero y lavado</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #eef1f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* ---- Barra superior ---- */
+        .barra {
+            background-color: #121212;
+            border-bottom: 4px solid #ffc107;
+        }
+
+        .barra .marca {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.5rem;
+            text-decoration: none;
+        }
+
+        .btn-amarillo {
+            background-color: #ffc107;
+            color: #121212;
+            font-weight: 700;
+            border: none;
+        }
+
+        .btn-amarillo:hover {
+            background-color: #e0a800;
+            color: #121212;
+        }
+
+        /* ---- Imagen principal ---- */
+        /* La imagen se muestra completa (sin recortar); su alto marca el alto de toda la fila */
+        .principal {
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 2px solid #121212;
+            background: #121212;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .principal img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* ---- Tarjetas de servicios (solo informativas, no son enlaces) ---- */
+        /* La columna se estira al alto de la foto principal y las 3 tarjetas se reparten ese alto */
+        .servicios {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .servicio {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 2px solid #121212;
+            background: #121212;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .servicio .foto {
+            flex: 1;
+            position: relative;
+            min-height: 160px;
+        }
+
+        .servicio .foto img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .servicio .nombre {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: .75rem 1.1rem;
+            border-top: 4px solid #ffc107;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .servicio .nombre i {
+            color: #ffc107;
+        }
+
+        /* ---- Pie de página ---- */
+        .pie {
+            background-color: #121212;
+            border-top: 4px solid #ffc107;
+            color: #c9ced6;
+        }
+
+        .pie h6 {
+            color: #ffc107;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 1rem;
+        }
+
+        .pie a {
+            color: #c9ced6;
+            text-decoration: none;
+        }
+
+        .pie a:hover {
+            color: #ffc107;
+        }
+
+        .pie .columna {
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .pie .icono-redondo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+        }
+
+        .pie .icono-redondo:hover {
+            border-color: #ffc107;
+        }
+
+        .pie .copy {
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: .85rem;
+        }
+
+        /* En pantallas pequeñas las columnas del pie van una debajo de otra */
+        @media (max-width: 767.98px) {
+            .pie .columna {
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.15);
+                padding-top: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================== BARRA SUPERIOR ===================== -->
+    <nav class="barra py-3">
+        <div class="container-xl d-flex justify-content-between align-items-center px-3">
+            <a th:href="@{/}" class="marca d-flex align-items-center">
+                <img th:src="@{/img/logo.png}" alt="" height="40" class="me-2"> ParkyPro
+            </a>
+
+            <!-- Sin sesión -->
+            <div class="d-flex align-items-center gap-2" th:unless="${usuarioActual}">
+                <a th:href="@{/login}" class="btn btn-outline-light fw-semibold px-3">Login</a>
+                <!-- Registrarse: sin funcionalidad por ahora -->
+                <button type="button" class="btn btn-amarillo px-3">Registrarse</button>
+            </div>
+
+            <!-- Con sesión -->
+            <div class="d-flex align-items-center gap-3" th:if="${usuarioActual}">
+                <span class="text-white small d-none d-sm-inline" th:text="${usuarioActual}"></span>
+                <a th:href="@{/reservas/nueva}" class="btn btn-amarillo px-3">Ir al panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================== CONTENIDO ===================== -->
+    <main class="container-lg my-4 my-lg-5 px-3">
+        <div class="row g-4 justify-content-center">
+
+            <!-- Imagen principal: se ve completa, sin recortar -->
+            <div class="col-md-7 col-lg-5">
+                <div class="principal">
+                    <img th:src="@{/img/toreto.jpg}" alt="Vehículo en el parqueadero ParkyPro">
+                </div>
+            </div>
+
+            <!-- Servicios (no llevan a ninguna página) -->
+            <div class="col-md-5 col-lg-4">
+                <div class="servicios">
+                    <div class="servicio">
+                        <div class="foto"><img th:src="@{/img/parqueo.jpg}" alt="Parqueadero"></div>
+                        <div class="nombre">Parqueadero <i class="bi bi-p-square-fill"></i></div>
+                    </div>
+                    <div class="servicio">
+                        <div class="foto"><img th:src="@{/img/reserva.jpg}" alt="Reserva"></div>
+                        <div class="nombre">Reserva <i class="bi bi-calendar-check-fill"></i></div>
+                    </div>
+                    <div class="servicio">
+                        <div class="foto"><img th:src="@{/img/lavado.jpg}" alt="Lavado"></div>
+                        <div class="nombre">Lavado <i class="bi bi-droplet-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================== PIE DE PÁGINA ===================== -->
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+</body>
+</html>

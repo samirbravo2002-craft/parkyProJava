@@ -17,11 +17,13 @@ public class ClaveFlexibleEncoder implements PasswordEncoder {
 
     private final BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
 
+    // Toda contraseña nueva se guarda en BCrypt
     @Override
     public String encode(CharSequence clave) {
         return bcrypt.encode(clave);
     }
 
+    // clave = lo que escribió el usuario ; guardada = lo que hay en la columna contrasenia
     @Override
     public boolean matches(CharSequence clave, String guardada) {
         if (clave == null || guardada == null) {
@@ -30,6 +32,7 @@ public class ClaveFlexibleEncoder implements PasswordEncoder {
         if (esBcrypt(guardada)) {
             return bcrypt.matches(clave, guardada);
         }
+        // Texto plano: MessageDigest.isEqual compara en tiempo constante (no da pistas por el tiempo de respuesta)
         return MessageDigest.isEqual(
                 clave.toString().getBytes(StandardCharsets.UTF_8),
                 guardada.getBytes(StandardCharsets.UTF_8));
@@ -41,6 +44,7 @@ public class ClaveFlexibleEncoder implements PasswordEncoder {
         return guardada != null && !esBcrypt(guardada);
     }
 
+    // Formato de un hash BCrypt: $2a$10$ + 53 caracteres
     private static boolean esBcrypt(String s) {
         return s.matches("^\\$2[aby]?\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
     }

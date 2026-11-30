@@ -1,3 +1,4 @@
+# Archivos y carpetas que Git no debe subir (compilados, configuración del IDE)
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar

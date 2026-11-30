@@ -12,6 +12,14 @@ import com.example.ejercicio.service.UsuarioDetailService;
 /**
  * Módulo de CONTROL: solo entran ADMINISTRADOR y CONTROLADOR (con los usuarios de tu base de datos).
  * Los dos pueden ver el dashboard y gestionar reservas, clientes, limpiadores y servicios.
+ *
+ * Flujo del login:
+ *  1. Cualquier página sin sesión redirige a /login (templates/login.html).
+ *  2. El formulario envía "username" (correo) y "password" a POST /login (lo atiende Spring).
+ *  3. DaoAuthenticationProvider busca el usuario con UsuarioDetailService y compara la
+ *     contraseña con ClaveFlexibleEncoder.
+ *  4. Si es correcta va a "/" (que redirige a /reservas/nueva); si no, a /login?error.
+ * La protección CSRF viene activada por defecto: Thymeleaf agrega el token a cada th:action.
  */
 @Configuration
 public class SecurityConfig {
@@ -43,6 +51,8 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 // se puede ver sin iniciar sesión
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/login", "/error").permitAll()
+                // página de inicio pública (solo "/" exacto)
+                .requestMatchers("/").permitAll()
 
                 // Si quieres que SOLO el administrador cambie los servicios, descomenta esta línea:
                 // .requestMatchers(org.springframework.http.HttpMethod.POST, "/servicios/**").hasRole("ADMINISTRADOR")
@@ -52,7 +62,7 @@ public class SecurityConfig {
 
         http.formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/", true)
+                .defaultSuccessUrl("/reservas/nueva", true)
                 .permitAll());
 
         // El cierre de sesión es por POST (con token CSRF): ver el botón en el encabezado

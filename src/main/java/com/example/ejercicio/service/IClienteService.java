@@ -6,6 +6,11 @@ import com.example.ejercicio.domain.Cliente;
 import com.example.ejercicio.domain.Vehiculo;
 import com.example.ejercicio.dto.ClienteForm;
 
+/**
+ * Contrato del servicio de clientes (lo implementa ClienteService).
+ * Los controladores dependen de la interfaz y no de la clase: así se puede cambiar la
+ * implementación sin tocar los controladores.
+ */
 public interface IClienteService {
 
     List<Cliente> listarClientes();

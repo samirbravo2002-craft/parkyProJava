@@ -11,6 +11,7 @@ public final class Texto {
     private Texto() {
     }
 
+    // "Camión" -> "Camion". NFD separa la letra de la tilde y \p{M} borra las tildes
     public static String sinTildes(String s) {
         if (s == null) return "";
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "");

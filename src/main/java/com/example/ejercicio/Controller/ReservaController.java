@@ -20,6 +20,15 @@ import com.example.ejercicio.service.ICatalogoService;
 import com.example.ejercicio.service.IClienteService;
 import com.example.ejercicio.service.IReservaService;
 
+/**
+ * Sección "Reservas". Todas las rutas empiezan por /reservas:
+ *   GET  /reservas               -> historial (con búsqueda por placa o voucher)
+ *   POST /reservas/salida        -> registra la salida del vehículo y libera el cupo
+ *   GET  /reservas/nueva         -> formulario de nueva reserva
+ *   POST /reservas/guardar       -> crea la reserva + comprobante de pago
+ *   GET  /reservas/voucher/{id}  -> comprobante para imprimir
+ * Las reglas (cupos, precios, validaciones) están en ReservaService, no aquí.
+ */
 @Controller
 @RequestMapping("/reservas")
 public class ReservaController {
@@ -35,6 +44,7 @@ public class ReservaController {
 
     // ---------- Historial ----------
 
+    // q = texto del buscador (opcional). Plantilla: templates/reservas.html
     @GetMapping
     public String historial(@RequestParam(value = "q", required = false) String q, Model model) {
         model.addAttribute("reservas", reservaService.listar(q));
@@ -56,6 +66,7 @@ public class ReservaController {
 
     // ---------- Nueva reserva ----------
 
+    // Formulario vacío + listas para los selects (templates/reserva-nueva.html)
     @GetMapping("/nueva")
     public String nueva(Model model) {
         model.addAttribute("form", new ReservaForm());
@@ -63,6 +74,10 @@ public class ReservaController {
         return "reserva-nueva";
     }
 
+    // Recibe el formulario, pide a ReservaService que cree la reserva y redirige al voucher.
+    // authentication.getName() es el correo del usuario que inició sesión (queda como "quien registra").
+    // El monto recibido, el cambio y la referencia no se guardan en la base: se pasan como
+    // flash attributes para mostrarlos UNA vez en el voucher recién generado.
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("form") ReservaForm form, Authentication authentication,
                           Model model, RedirectAttributes ra) {
@@ -91,6 +106,7 @@ public class ReservaController {
 
     // ---------- Voucher ----------
 
+    // Comprobante de una reserva (templates/reserva-voucher.html). Si no existe vuelve al historial
     @GetMapping("/voucher/{id}")
     public String voucher(@PathVariable("id") Integer id, Model model) {
         Reserva reserva = reservaService.buscarPorId(id);
@@ -101,6 +117,7 @@ public class ReservaController {
         return "reserva-voucher";
     }
 
+    // Listas que necesita reserva-nueva.html (solo registros activos). Se usa al abrir y al mostrar errores
     private void cargarCatalogos(Model model) {
         model.addAttribute("tipos", catalogoService.listarTiposActivos());
         model.addAttribute("serviciosParqueadero", catalogoService.listarServiciosParqueaderoActivos());

@@ -20,6 +20,13 @@ import com.example.ejercicio.domain.ServicioParqueadero;
 import com.example.ejercicio.domain.TipoVehiculo;
 import com.example.ejercicio.util.Texto;
 
+/**
+ * Implementación de ICatalogoService: tipos de vehículo, servicios de parqueadero,
+ * servicios de lavado y métodos de pago.
+ * @Service la registra en Spring; los controladores la reciben por la interfaz (@Autowired).
+ * Los métodos "...Activos" filtran los registros desactivados: son los que se ofrecen al
+ * crear una reserva. Los que no dicen "Activos" traen todo (para la pantalla Servicios).
+ */
 @Service
 public class CatalogoService implements ICatalogoService {
 
@@ -41,6 +48,7 @@ public class CatalogoService implements ICatalogoService {
     @Autowired
     private ReservaDao reservaDao;
 
+    // Permite leer cualquier propiedad de application.properties por su nombre
     @Autowired
     private Environment env;
 
@@ -75,6 +83,7 @@ public class CatalogoService implements ICatalogoService {
         tipoDao.save(tipo);
     }
 
+    // Revisa primero que nadie use el tipo; si lo usan lanza IllegalStateException con el mensaje
     @Override
     public void eliminarTipo(Integer id) {
         if (parqueaderoDao.existsByTipoVehiculoIdTipoVehiculo(id)
@@ -86,6 +95,8 @@ public class CatalogoService implements ICatalogoService {
         tipoDao.deleteById(id);
     }
 
+    // Lee "parqueadero.capacidad.<nombre del tipo>" (ej. parqueadero.capacidad.carro).
+    // Si la línea no existe usa parqueadero.capacidad.default (20 si tampoco existe)
     @Override
     public int capacidad(TipoVehiculo tipo) {
         if (tipo == null) return 0;
@@ -157,6 +168,7 @@ public class CatalogoService implements ICatalogoService {
         lavadoDao.save(servicio);
     }
 
+    // Igual que eliminarServicioParqueadero: con reservas solo se desactiva
     @Override
     @Transactional
     public boolean eliminarServicioLavado(Integer id) {

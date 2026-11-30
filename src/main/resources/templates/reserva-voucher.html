@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    VOUCHER / COMPROBANTE (GET /reservas/voucher/{id} -> ReservaController.voucher)
+    Datos: ${reserva}. Si viene de crear la reserva también llegan (flash) montoRecibido,
+    cambio y referenciaPago; al abrirlo desde el historial esos datos no aparecen.
+    Las partes con class="no-print" se ocultan al imprimir.
+-->
 <head th:replace="~{fragments/layout :: head('Voucher')}"></head>
 <body>
 
@@ -8,6 +15,8 @@
     <main class="container-xxl my-4">
 
         <ul th:replace="~{fragments/layout :: reservasTabs('historial')}"></ul>
+        <div class="row g-4">
+            <div class="col-12">
 
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-5">
@@ -25,13 +34,13 @@
                         <div class="text-center mb-3">
                             <div class="small text-secondary">Voucher</div>
                             <div class="fw-bold fs-5" th:text="${reserva.codigoVoucher}">VCH-00000000-00000</div>
-                            <div class="badge text-bg-success mt-1"><i class="bi bi-check-circle-fill"></i> Pago recibido</div>
+                            <div class="badge text-bg-success mt-1">Pago recibido</div>
                             <div class="badge mt-1"
                                  th:classappend="${reserva.activa} ? 'text-bg-warning' : 'text-bg-secondary'"
                                  th:text="${reserva.estadoTexto}"></div>
                         </div>
 
-                        <div class="text-center py-3 mb-3 rounded-3" style="background:#f4f6fa;">
+                        <div class="text-center py-3 mb-3 rounded-3 caja-suave">
                             <div class="small text-secondary">Placa</div>
                             <div class="display-6 fw-bold" th:text="${reserva.vehiculo.placa}">ABC123</div>
                             <div class="text-secondary" th:text="${reserva.tipoVehiculo != null ? reserva.tipoVehiculo.nombre : ''}">Carro</div>
@@ -104,18 +113,22 @@
 
                 <div class="d-flex gap-2 mt-3 no-print">
                     <button type="button" class="btn btn-amarillo flex-fill" onclick="window.print()">
-                        <i class="bi bi-printer"></i> Imprimir
+                        Imprimir
                     </button>
                     <a th:href="@{/reservas/nueva}" class="btn btn-outline-dark flex-fill">
-                        <i class="bi bi-plus-circle"></i> Nueva reserva
+                        Nueva reserva
                     </a>
                     <a th:href="@{/reservas}" class="btn btn-outline-secondary flex-fill">
-                        <i class="bi bi-receipt"></i> Historial
+                        Historial
                     </a>
                 </div>
             </div>
         </div>
+            </div>
+        </div>
     </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
 
     <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

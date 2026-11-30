@@ -21,14 +21,23 @@ import com.example.ejercicio.service.ICatalogoService;
 
 /**
  * Sección "Servicios": tipos de vehículo, servicios de parqueadero y servicios de lavado.
+ * Todo se muestra en templates/servicios.html; crear y editar se hace en ventanas modales
+ * que envían por POST a las rutas de abajo. Después de guardar siempre se redirige a /servicios.
+ * Los datos llegan como @RequestParam sueltos (no hay DTO), por eso se validan a mano aquí.
  */
 @Controller
 @RequestMapping("/servicios")
 public class ServicioController {
 
+    // Letras (con tildes y ñ) y espacios
+    private static final String SOLO_LETRAS = "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$";
+    // Letras, números y espacios
+    private static final String LETRAS_Y_NUMEROS = "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ]+$";
+
     @Autowired
     private ICatalogoService catalogoService;
 
+    // Tablas de tipos (con sus cupos), servicios de parqueadero y servicios de lavado
     @GetMapping
     public String index(Model model) {
         List<TipoVehiculo> tipos = catalogoService.listarTipos();
@@ -45,6 +54,7 @@ public class ServicioController {
 
     // ===================== TIPOS DE VEHÍCULO =====================
 
+    // Crea (id vacío) o edita (id con valor) un tipo de vehículo. No permite nombres repetidos
     @PostMapping("/tipo/guardar")
     public String guardarTipo(@RequestParam(value = "id", required = false) Integer id,
                               @RequestParam(value = "nombre", required = false) String nombre,
@@ -53,6 +63,10 @@ public class ServicioController {
 
         if (nombre == null || nombre.isBlank() || nombre.trim().length() > 20) {
             ra.addFlashAttribute("error", "El nombre del tipo de vehículo es obligatorio (máximo 20 caracteres).");
+            return "redirect:/servicios";
+        }
+        if (!nombre.matches(SOLO_LETRAS)) {
+            ra.addFlashAttribute("error", "El nombre del tipo de vehículo solo puede tener letras.");
             return "redirect:/servicios";
         }
 
@@ -74,6 +88,7 @@ public class ServicioController {
         return "redirect:/servicios";
     }
 
+    // Solo elimina si ningún servicio ni vehículo usa ese tipo (si no, se sugiere desactivarlo)
     @PostMapping("/tipo/eliminar")
     public String eliminarTipo(@RequestParam("id") Integer id, RedirectAttributes ra) {
         try {
@@ -89,6 +104,8 @@ public class ServicioController {
 
     // ===================== SERVICIOS (parqueadero y lavado) =====================
 
+    // Un solo método para los dos tipos de servicio: "categoria" dice cuál es
+    // (PARQUEADERO o LAVADO). Solo el de parqueadero tiene tipo de cobro (HORA, DIA, MES).
     @PostMapping("/servicio/guardar")
     public String guardarServicio(@RequestParam(value = "id", required = false) Integer id,
                                   @RequestParam("categoria") String categoria,
@@ -108,10 +125,12 @@ public class ServicioController {
             error = "Categoría de servicio no válida.";
         } else if (nombre == null || nombre.isBlank() || nombre.trim().length() > 30) {
             error = "El nombre del servicio es obligatorio (máximo 30 caracteres).";
+        } else if (!nombre.matches(LETRAS_Y_NUMEROS)) {
+            error = "El nombre del servicio solo puede tener letras y números.";
         } else if (descripcion == null || descripcion.isBlank() || descripcion.trim().length() > 200) {
             error = "La descripción es obligatoria (máximo 200 caracteres).";
-        } else if (costo == null || costo < 0) {
-            error = "El costo debe ser un número igual o mayor que 0.";
+        } else if (costo == null || costo < 0 || costo > 99999999) {
+            error = "El costo debe ser un número entre 0 y 99.999.999.";
         } else if (esParqueadero && (tipoCobro == null || !ICatalogoService.TIPOS_COBRO.contains(tipoCobro))) {
             error = "Selecciona el tipo de cobro (hora, día o mes).";
         }
@@ -154,6 +173,7 @@ public class ServicioController {
         return "redirect:/servicios";
     }
 
+    // Si el servicio ya se usó en reservas no se borra: se desactiva para no romper el historial
     @PostMapping("/servicio/eliminar")
     public String eliminarServicio(@RequestParam("id") Integer id,
                                    @RequestParam("categoria") String categoria,

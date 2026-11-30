@@ -41,6 +41,7 @@ import com.example.ejercicio.util.Tiempo;
 @Service
 public class ReservaService implements IReservaService {
 
+    // Acepta "VCH-20261127-00012", "VCH2026112700012" o "12"; el grupo 1 es el id de la reserva
     private static final Pattern VOUCHER = Pattern.compile("^(?:VCH-?\\d{0,8}-?)?0*(\\d+)$");
 
     @Autowired
@@ -109,6 +110,8 @@ public class ReservaService implements IReservaService {
         return vehiculoDao.findAllByOrderByPlacaAsc();
     }
 
+    // Valida paso a paso (1 a 9) y, si todo está bien, guarda vehículo, reserva y comprobante (10 a 12).
+    // Cualquier error lanza IllegalArgumentException y @Transactional deshace lo que se alcanzó a guardar
     @Override
     @Transactional
     public Reserva crear(ReservaForm f, String correoUsuario) {
@@ -227,6 +230,7 @@ public class ReservaService implements IReservaService {
         return r;
     }
 
+    // Pasa la reserva de ACTIVA (1) a FINALIZADA (2): el vehículo deja de ocupar cupo
     @Override
     @Transactional
     public void registrarSalida(Integer id) {
@@ -255,6 +259,7 @@ public class ReservaService implements IReservaService {
         return lista;
     }
 
+    // Compara dos tipos de vehículo por su id
     private static boolean mismoTipo(TipoVehiculo a, TipoVehiculo b) {
         return a != null && b != null && Objects.equals(a.getIdTipoVehiculo(), b.getIdTipoVehiculo());
     }

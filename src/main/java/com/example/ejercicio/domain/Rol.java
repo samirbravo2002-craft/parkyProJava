@@ -6,6 +6,7 @@ import lombok.Data;
 /**
  * ENTIDAD Rol: tabla "rol".
  * En la base de datos el nombre va SIN el prefijo "ROLE_" (ADMINISTRADOR, CONTROLADOR, CLIENTE).
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity

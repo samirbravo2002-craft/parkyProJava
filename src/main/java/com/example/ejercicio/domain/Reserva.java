@@ -13,12 +13,14 @@ import lombok.Data;
  * estado_reserva: 1 = en el parqueadero (ocupa cupo), 2 = finalizada (ya salió), 0 = anulada.
  * hora_salida queda vacía hasta que se registra la salida.
  * El total se calcula con los costos de los servicios (la tabla no guarda el total).
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
 @Table(name = "reserva")
 public class Reserva {
 
+    // Valores posibles de estado_reserva
     public static final short ANULADA = 0;
     public static final short ACTIVA = 1;
     public static final short FINALIZADA = 2;
@@ -75,6 +77,7 @@ public class Reserva {
         return "VCH-" + dia + "-" + String.format("%05d", idReserva);
     }
 
+    // Precios tomados de los servicios elegidos (0 si no hay servicio)
     public BigDecimal getValorParqueadero() {
         return servicioParqueadero == null || servicioParqueadero.getCosto() == null
                 ? BigDecimal.ZERO : BigDecimal.valueOf(servicioParqueadero.getCosto());
@@ -97,6 +100,7 @@ public class Reserva {
         return estado != null && estado == ACTIVA;
     }
 
+    // Texto que se muestra en el historial y en el voucher
     public String getEstadoTexto() {
         if (estado == null) return "—";
         if (estado == ACTIVA) return "En parqueadero";

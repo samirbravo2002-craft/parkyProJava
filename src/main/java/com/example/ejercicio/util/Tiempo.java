@@ -14,6 +14,7 @@ public final class Tiempo {
     private Tiempo() {
     }
 
+    // Fecha y hora actual en Colombia, sin importar la zona horaria del servidor
     public static LocalDateTime ahora() {
         return LocalDateTime.now(ZONA);
     }

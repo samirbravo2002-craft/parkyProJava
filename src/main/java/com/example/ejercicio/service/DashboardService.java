@@ -30,6 +30,8 @@ public class DashboardService implements IDashboardService {
     @Autowired
     private ReservaDao reservaDao;
 
+    // Se llama en CADA petición (desde ModeloGlobal) y cada 15 s desde el navegador.
+    // readOnly = true: solo lee, la base puede optimizar la consulta
     @Override
     @Transactional(readOnly = true)
     public DashboardResumen obtener() {

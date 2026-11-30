@@ -1,2 +1,3 @@
+# Finales de línea: mvnw (Linux/Mac) con LF y los .cmd (Windows) con CRLF
 /mvnw text eol=lf
 *.cmd text eol=crlf

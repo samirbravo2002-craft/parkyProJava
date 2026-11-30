@@ -7,6 +7,7 @@ import lombok.Data;
  * ENTIDAD ServicioParqueadero: tabla "servicio_parqueadero".
  * tipo_cobro solo admite 'HORA', 'DIA' o 'MES' (restricción CHECK del script).
  * El costo es lo que se cobra al generar la reserva.
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
@@ -37,10 +38,12 @@ public class ServicioParqueadero {
     @Column(name = "estado_servicio_parqueadero")
     private Boolean estado = true;
 
+    // true si está activo. Un estado NULL en la base también se toma como activo
     public boolean isActivo() {
         return !Boolean.FALSE.equals(estado);
     }
 
+    // HORA -> "Por hora", DIA -> "Por día", MES -> "Por mes" (para mostrar en pantalla)
     public String getTipoCobroTexto() {
         if ("HORA".equals(tipoCobro)) return "Por hora";
         if ("DIA".equals(tipoCobro)) return "Por día";

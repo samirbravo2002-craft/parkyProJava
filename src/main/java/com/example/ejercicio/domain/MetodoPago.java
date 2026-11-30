@@ -8,6 +8,7 @@ import lombok.Data;
 /**
  * ENTIDAD MetodoPago: tabla "metodo_pago" (Efectivo, Tarjeta, Nequi...).
  * Los botones de pago de "Nueva reserva" salen de esta tabla.
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
@@ -25,6 +26,7 @@ public class MetodoPago {
     @Column(name = "estado_metodo_pago")
     private Boolean estado = true;
 
+    // true si está activo. Un estado NULL en la base también se toma como activo
     public boolean isActivo() {
         return !Boolean.FALSE.equals(estado);
     }
@@ -32,15 +34,5 @@ public class MetodoPago {
     // En efectivo se pide el monto recibido para calcular el cambio
     public boolean isEfectivo() {
         return Texto.sinTildes(nombre).toLowerCase().contains("efectivo");
-    }
-
-    // Ícono de Bootstrap Icons según el nombre
-    public String getIcono() {
-        String n = Texto.sinTildes(nombre).toLowerCase();
-        if (n.contains("efectivo")) return "bi-cash-stack";
-        if (n.contains("tarjeta") || n.contains("debito") || n.contains("credito")) return "bi-credit-card";
-        if (n.contains("nequi") || n.contains("daviplata")) return "bi-phone";
-        if (n.contains("transfer")) return "bi-bank";
-        return "bi-wallet2";
     }
 }

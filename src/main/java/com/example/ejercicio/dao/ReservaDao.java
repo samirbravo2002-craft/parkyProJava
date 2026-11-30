@@ -9,6 +9,14 @@ import org.springframework.data.repository.query.Param;
 
 import com.example.ejercicio.domain.Reserva;
 
+/**
+ * DAO de la tabla reserva.
+ * Spring Data JPA crea la implementación sola: CrudRepository ya trae save, findById,
+ * findAll, deleteById, existsById... y los métodos extra se arman con el NOMBRE
+ * (findBy..., existsBy..., OrderBy...): Spring lee el nombre y genera la consulta SQL.
+ * Las consultas con @Query están escritas en JPQL: usan los nombres de las CLASES y
+ * atributos Java (Reserva, r.vehiculo...), no los de las tablas. :nombre = parámetro.
+ */
 public interface ReservaDao extends CrudRepository<Reserva, Integer> {
 
     List<Reserva> findAllByOrderByIdReservaDesc();
@@ -19,6 +27,7 @@ public interface ReservaDao extends CrudRepository<Reserva, Integer> {
     // ¿Esa placa ya está dentro del parqueadero?
     boolean existsByVehiculoPlacaAndEstado(String placa, Short estado);
 
+    // Los exists... se usan antes de eliminar, para no borrar algo que tiene reservas
     boolean existsByClienteNoDocumento(Integer noDocumento);
 
     boolean existsByServicioParqueaderoIdServicioParqueadero(Integer id);
@@ -35,6 +44,7 @@ public interface ReservaDao extends CrudRepository<Reserva, Integer> {
             + "where r.fecha = :fecha and r.estado <> :anulada")
     Double sumarIngresos(@Param("fecha") LocalDate fecha, @Param("anulada") Short anulada);
 
+    // Reservas de un día (no cuenta las anuladas)
     @Query("select count(r) from Reserva r where r.fecha = :fecha and r.estado <> :anulada")
     long contarReservas(@Param("fecha") LocalDate fecha, @Param("anulada") Short anulada);
 }

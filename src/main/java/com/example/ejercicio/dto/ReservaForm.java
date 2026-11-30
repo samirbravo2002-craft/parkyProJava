@@ -11,8 +11,10 @@ import lombok.Data;
 @Data
 public class ReservaForm {
 
+    // Se limpia en ReservaService: mayúsculas y solo letras/números (5 a 7)
     private String placa;
     private Integer idTipoVehiculo;
+    // Llaves de los registros elegidos en los selects del formulario
     private Integer noDocumentoCliente;
     private Integer idServicioParqueadero;
 

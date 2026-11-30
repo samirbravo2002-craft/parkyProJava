@@ -9,6 +9,10 @@ import org.springframework.stereotype.Service;
 import com.example.ejercicio.dao.LimpiadorDao;
 import com.example.ejercicio.domain.Limpiador;
 
+/**
+ * Implementación de ILimpiadorService: CRUD de la tabla limpiador.
+ * El correo se guarda en minúsculas y no puede repetirse.
+ */
 @Service
 public class LimpiadorService implements ILimpiadorService {
 
@@ -33,6 +37,7 @@ public class LimpiadorService implements ILimpiadorService {
                 throw new IllegalArgumentException("Ya hay un limpiador con ese correo.");
             }
         });
+        // Un checkbox sin marcar no se envía en el formulario: null significa "inactivo"
         if (limpiador.getEstado() == null) {
             limpiador.setEstado(false);
         }

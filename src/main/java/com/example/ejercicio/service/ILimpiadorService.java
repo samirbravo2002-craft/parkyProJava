@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.example.ejercicio.domain.Limpiador;
 
+/**
+ * Contrato del servicio de limpiadores (lo implementa LimpiadorService).
+ */
 public interface ILimpiadorService {
 
     List<Limpiador> listarLimpiadores();

@@ -15,6 +15,16 @@ import com.example.ejercicio.service.IDashboardService;
 /**
  * Agrega a TODAS las pantallas los datos que necesita el encabezado:
  * el dashboard (cupos e ingresos), el usuario actual y sus permisos.
+ *
+ * Cómo funciona: @ControllerAdvice aplica esta clase a todos los controladores, y el
+ * método marcado con @ModelAttribute se ejecuta ANTES de cada método de controlador.
+ * Así ninguna pantalla tiene que acordarse de cargar estos datos.
+ *
+ * Variables que quedan disponibles en las plantillas:
+ *   dash          -> DashboardResumen (cupos por tipo, ingresos y reservas de hoy)
+ *   usuarioActual -> "Nombre Apellido (Administrador|Controlador)"
+ *   esAdmin       -> true si el rol es ADMINISTRADOR
+ *   puedeOperar   -> true si es ADMINISTRADOR o CONTROLADOR (muestra Reservas y Servicios)
  */
 @ControllerAdvice
 public class ModeloGlobal {
@@ -25,6 +35,7 @@ public class ModeloGlobal {
     @Autowired
     private UsuarioDao usuarioDao;
 
+    // authentication = usuario que inició sesión (lo inyecta Spring Security)
     @ModelAttribute
     public void datosComunes(Model model, Authentication authentication) {
 
@@ -33,6 +44,7 @@ public class ModeloGlobal {
             return;
         }
 
+        // Los roles llegan como "ROLE_..." (ver UsuarioDetailService.loadUserByUsername)
         boolean esAdmin = false;
         boolean esControlador = false;
         for (GrantedAuthority authority : authentication.getAuthorities()) {

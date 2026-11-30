@@ -1,17 +1,24 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    FORMULARIO DE LIMPIADOR (GET /nuevoLimpiador y GET /editarLimpiador -> HomeController)
+    th:object="${limpiador}" es la entidad Limpiador (sus @NotBlank, @Pattern... validan).
+    idLimpiador va oculto: vacío = crear, con valor = editar. Envía por POST a /guardarLimpiador.
+-->
 <head th:replace="~{fragments/layout :: head('Limpiador')}"></head>
 <body>
 
     <div th:replace="~{fragments/layout :: header('agregar')}"></div>
 
     <main class="container-xxl my-4">
+        <div class="row g-4">
+            <div class="col-12">
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card card-custom">
 
                     <div class="card-header-custom p-4 text-center">
-                        <i class="bi bi-droplet-fill text-warning fs-1"></i>
                         <h2 class="fw-bold mb-0 mt-2" th:text="${limpiador.idLimpiador == null ? 'Nuevo Limpiador' : 'Editar Limpiador'}"></h2>
                         <small class="text-secondary">Gestión de control de estacionamiento</small>
                     </div>
@@ -38,20 +45,21 @@
                                 </div>
                                 <div class="col-sm-7">
                                     <label class="form-label fw-semibold text-dark" for="numeroDocumento">Número de documento</label>
-                                    <input type="text" class="form-control" th:field="*{numeroDocumento}" maxlength="20" placeholder="Ej. 1012345678">
+                                    <input type="text" class="form-control" th:field="*{numeroDocumento}" maxlength="20" placeholder="Ej. 1012345678"
+                                           data-solo="documento" data-tipo-doc="tipoDocumento" title="Solo números (el pasaporte admite letras)">
                                     <div class="text-danger small mt-1" th:if="${#fields.hasErrors('numeroDocumento')}" th:errors="*{numeroDocumento}"></div>
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold text-dark" for="nombre">Nombre</label>
-                                <input type="text" class="form-control" th:field="*{nombre}" maxlength="20" placeholder="Ej. Juan">
+                                <input type="text" class="form-control" th:field="*{nombre}" maxlength="20" placeholder="Ej. Juan" data-solo="letras" title="Solo letras">
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold text-dark" for="apellido">Apellido</label>
-                                <input type="text" class="form-control" th:field="*{apellido}" maxlength="20" placeholder="Ej. Gómez">
+                                <input type="text" class="form-control" th:field="*{apellido}" maxlength="20" placeholder="Ej. Gómez" data-solo="letras" title="Solo letras">
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></div>
                             </div>
 
@@ -63,18 +71,21 @@
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold text-dark" for="celular">Celular</label>
-                                <input type="text" class="form-control" th:field="*{celular}" maxlength="20" inputmode="numeric" placeholder="3001234567">
+                                <input type="text" class="form-control" th:field="*{celular}" maxlength="10" inputmode="numeric" placeholder="3001234567"
+                                       data-solo="numeros" pattern="[0-9]{7,10}" title="Solo números, de 7 a 10 dígitos">
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}"></div>
                             </div>
 
-                            <div class="form-check form-switch mb-4">
+                            <!-- Solo al editar: un limpiador nuevo siempre queda activo (estado = true por defecto) -->
+                            <div class="form-check form-switch mb-4" th:if="${limpiador.idLimpiador != null}">
                                 <input class="form-check-input" type="checkbox" th:field="*{estado}">
                                 <label class="form-check-label fw-semibold" th:for="${#ids.prev('estado')}">Activo</label>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center">
-                                <a th:href="@{/agregar}" class="text-decoration-none text-secondary fw-semibold"><i class="bi bi-arrow-left"></i> <u>Volver</u></a>
-                                <button type="submit" class="btn btn-amarillo px-4 py-2"><i class="bi bi-save"></i> Guardar</button>
+                            <div class="d-flex justify-content-between align-items-center"
+                                 th:classappend="${limpiador.idLimpiador == null} ? 'mt-4'">
+                                <a th:href="@{/agregar}" class="text-decoration-none text-secondary fw-semibold"><u>Volver</u></a>
+                                <button type="submit" class="btn btn-amarillo px-4 py-2">Guardar</button>
                             </div>
 
                         </form>
@@ -83,7 +94,11 @@
                 </div>
             </div>
         </div>
+            </div>
+        </div>
     </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
 
     <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

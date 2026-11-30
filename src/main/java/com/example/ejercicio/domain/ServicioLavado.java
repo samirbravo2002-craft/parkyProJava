@@ -5,6 +5,7 @@ import lombok.Data;
 
 /**
  * ENTIDAD ServicioLavado: tabla "servicio_lavado" (servicio complementario).
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity
@@ -32,6 +33,7 @@ public class ServicioLavado {
     @Column(name = "estado_servicio_lavado")
     private Boolean estado = true;
 
+    // true si está activo. Un estado NULL en la base también se toma como activo
     public boolean isActivo() {
         return !Boolean.FALSE.equals(estado);
     }

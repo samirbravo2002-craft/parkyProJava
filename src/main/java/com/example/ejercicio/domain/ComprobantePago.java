@@ -6,6 +6,7 @@ import lombok.Data;
 /**
  * ENTIDAD ComprobantePago: tabla "comprobante_pago".
  * Se crea uno por cada reserva y dice con qué método se pagó.
+ * @Data (Lombok) genera getters, setters, equals, hashCode y toString al compilar.
  */
 @Data
 @Entity

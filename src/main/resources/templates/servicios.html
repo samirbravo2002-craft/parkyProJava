@@ -1,18 +1,29 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    SERVICIOS (GET /servicios -> ServicioController.index)
+    Tres tablas: tipos de vehículo (${tipos} + ${capacidades}), servicios de parqueadero y
+    servicios de lavado. Nuevo y Editar abren ventanas modales (#modalTipo, #modalServicio):
+    los botones guardan los datos en atributos data-* y el script del final los copia al
+    formulario al abrir la ventana. Los formularios envían a /servicios/tipo/... y
+    /servicios/servicio/... (el campo oculto "categoria" dice PARQUEADERO o LAVADO).
+-->
 <head th:replace="~{fragments/layout :: head('Servicios')}"></head>
 <body>
 
     <div th:replace="~{fragments/layout :: header('servicios')}"></div>
 
     <main class="container-xxl my-4">
+        <div class="row g-4">
+            <div class="col-12">
 
         <!-- ===================== TIPOS DE VEHÍCULO ===================== -->
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-car-front-fill text-primary"></i> Tipos de vehículo</h2>
+            <h2 class="fw-bold text-dark mb-0">Tipos de vehículo</h2>
             <button type="button" class="btn btn-amarillo shadow-sm"
                     data-bs-toggle="modal" data-bs-target="#modalTipo" data-id="" data-nombre="" data-activo="true">
-                <i class="bi bi-plus-circle-fill"></i> Nuevo tipo
+                Nuevo tipo
             </button>
         </div>
 
@@ -30,8 +41,6 @@
                     <tbody>
                         <tr th:each="t : ${tipos}">
                             <td class="fw-semibold">
-                                <i class="bi me-2 text-warning"
-                                   th:classappend="${#strings.containsIgnoreCase(t.nombre, 'moto')} ? 'bi-bicycle' : 'bi-car-front-fill'"></i>
                                 <span th:text="${t.nombre}"></span>
                             </td>
                             <td th:text="${capacidades.get(t.idTipoVehiculo)}"></td>
@@ -44,12 +53,12 @@
                                     <button type="button" class="btn btn-outline-warning btn-sm text-dark"
                                             data-bs-toggle="modal" data-bs-target="#modalTipo"
                                             th:data-id="${t.idTipoVehiculo}" th:data-nombre="${t.nombre}" th:data-activo="${t.activo}">
-                                        <i class="bi bi-pencil"></i> Editar
+                                        Editar
                                     </button>
                                     <form th:action="@{/servicios/tipo/eliminar}" method="post" class="m-0"
                                           onsubmit="return confirm('¿Eliminar este tipo de vehículo?');">
                                         <input type="hidden" name="id" th:value="${t.idTipoVehiculo}">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Eliminar</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
                                     </form>
                                 </div>
                             </td>
@@ -61,18 +70,15 @@
                 </table>
             </div>
         </div>
-        <div class="small text-secondary mt-2">
-            Los cupos se configuran en <code>application.properties</code> (ej. <code>parqueadero.capacidad.carro=50</code>).
-        </div>
 
         <!-- ===================== SERVICIOS DE PARQUEADERO ===================== -->
         <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
-            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-primary"></i> Servicios de parqueadero</h2>
+            <h2 class="fw-bold text-dark mb-0">Servicios de parqueadero</h2>
             <button type="button" class="btn btn-amarillo shadow-sm"
                     data-bs-toggle="modal" data-bs-target="#modalServicio"
                     data-id="" data-categoria="PARQUEADERO" data-nombre="" data-tipo="" data-cobro="HORA"
                     data-descripcion="" data-costo="" data-activo="true">
-                <i class="bi bi-plus-circle-fill"></i> Nuevo servicio de parqueadero
+                Nuevo servicio de parqueadero
             </button>
         </div>
 
@@ -111,13 +117,13 @@
                                             th:data-cobro="${s.tipoCobro}" th:data-descripcion="${s.descripcion}"
                                             th:data-costo="${#numbers.formatDecimal(s.costo, 1, 'NONE', 0, 'POINT')}"
                                             th:data-activo="${s.activo}">
-                                        <i class="bi bi-pencil"></i> Editar
+                                        Editar
                                     </button>
                                     <form th:action="@{/servicios/servicio/eliminar}" method="post" class="m-0"
                                           onsubmit="return confirm('¿Eliminar este servicio?');">
                                         <input type="hidden" name="id" th:value="${s.idServicioParqueadero}">
                                         <input type="hidden" name="categoria" value="PARQUEADERO">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Eliminar</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
                                     </form>
                                 </div>
                             </td>
@@ -132,12 +138,12 @@
 
         <!-- ===================== SERVICIOS DE LAVADO ===================== -->
         <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
-            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-droplet-fill text-primary"></i> Servicios de lavado</h2>
+            <h2 class="fw-bold text-dark mb-0">Servicios de lavado</h2>
             <button type="button" class="btn btn-amarillo shadow-sm"
                     data-bs-toggle="modal" data-bs-target="#modalServicio"
                     data-id="" data-categoria="LAVADO" data-nombre="" data-tipo="" data-cobro=""
                     data-descripcion="" data-costo="" data-activo="true">
-                <i class="bi bi-plus-circle-fill"></i> Nuevo servicio de lavado
+                Nuevo servicio de lavado
             </button>
         </div>
 
@@ -174,13 +180,13 @@
                                             th:data-descripcion="${s.descripcion}"
                                             th:data-costo="${#numbers.formatDecimal(s.costo, 1, 'NONE', 0, 'POINT')}"
                                             th:data-activo="${s.activo}">
-                                        <i class="bi bi-pencil"></i> Editar
+                                        Editar
                                     </button>
                                     <form th:action="@{/servicios/servicio/eliminar}" method="post" class="m-0"
                                           onsubmit="return confirm('¿Eliminar este servicio?');">
                                         <input type="hidden" name="id" th:value="${s.idServicioLavado}">
                                         <input type="hidden" name="categoria" value="LAVADO">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Eliminar</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
                                     </form>
                                 </div>
                             </td>
@@ -193,8 +199,8 @@
             </div>
         </div>
 
-        <div class="small text-secondary mt-3">
-            Si un servicio ya tiene reservas, al eliminarlo solo se desactiva (así el historial no se rompe).
+       
+            </div>
         </div>
     </main>
 
@@ -211,7 +217,8 @@
                     <input type="hidden" name="id" id="tipoId">
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="tipoNombre">Nombre</label>
-                        <input type="text" class="form-control" name="nombre" id="tipoNombre" maxlength="20" placeholder="Ej. Carro" required>
+                        <input type="text" class="form-control" name="nombre" id="tipoNombre" maxlength="20" placeholder="Ej. Carro" required
+                               data-solo="letras" title="Solo letras">
                     </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="activo" value="true" id="tipoActivo">
@@ -221,7 +228,7 @@
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-amarillo px-4"><i class="bi bi-save"></i> Guardar</button>
+                    <button type="submit" class="btn btn-amarillo px-4">Guardar</button>
                 </div>
             </form>
         </div>
@@ -242,7 +249,8 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="servNombre">Nombre del servicio</label>
-                        <input type="text" class="form-control" name="nombre" id="servNombre" maxlength="30" placeholder="Ej. Por hora" required>
+                        <input type="text" class="form-control" name="nombre" id="servNombre" maxlength="30" placeholder="Ej. Por hora" required
+                               data-solo="texto" title="Solo letras y números">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="servTipo">Tipo de vehículo</label>
@@ -268,7 +276,7 @@
                         <label class="form-label fw-semibold" for="servCosto">Costo</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" class="form-control" name="costo" id="servCosto" min="0" step="100" placeholder="Ej. 4000" required>
+                            <input type="number" class="form-control" name="costo" id="servCosto" min="0" max="99999999" step="100" placeholder="Ej. 4000" required>
                         </div>
                     </div>
                     <div class="form-check form-switch">
@@ -278,11 +286,13 @@
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-amarillo px-4"><i class="bi bi-save"></i> Guardar</button>
+                    <button type="submit" class="btn btn-amarillo px-4">Guardar</button>
                 </div>
             </form>
         </div>
     </div>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
 
     <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 
