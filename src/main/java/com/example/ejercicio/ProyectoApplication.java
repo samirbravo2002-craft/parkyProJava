@@ -8,13 +8,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * @SpringBootApplication activa la configuración automática de Spring Boot y escanea
  * todo lo que esté en com.example.ejercicio y sus subpaquetes:
- *   Controller -> recibe las peticiones del navegador y elige la vista (HTML)
- *   service    -> reglas del negocio (validaciones, cálculos)
- *   dao        -> acceso a la base de datos (Spring Data JPA)
- *   domain     -> entidades = tablas de PostgreSQL
- *   dto        -> objetos de formularios y de resumen (no son tablas)
- *   web        -> seguridad (login, roles, contraseñas)
- *   util       -> ayudas de texto y de hora
+ *
+ * Monolito modular:
+ *   shared                -> lo común a todos los módulos
+ *     config              -> seguridad (login, roles, contraseñas) y datos globales de las vistas
+ *     util                -> ayudas de texto y de hora
+ *   parqueadero           -> módulo del parqueadero
+ *     controller          -> recibe las peticiones del navegador y elige la vista (templates/parqueadero)
+ *     service             -> reglas del negocio (validaciones, cálculos)
+ *     dao                 -> acceso a la base de datos (Spring Data JPA)
+ *     domain              -> entidades = tablas de PostgreSQL
+ *     dto                 -> objetos de formularios y de resumen (no son tablas)
  */
 @SpringBootApplication
 public class ProyectoApplication {
