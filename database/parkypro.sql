@@ -1,6 +1,6 @@
 -- =====================================================================
 -- PARKYPRO - Script de base de datos (PostgreSQL)
--- Coincide 1 a 1 con las entidades de com.example.ejercicio.domain
+-- Coincide 1 a 1 con las entidades de com.example.parkypro.domain
 --
 -- Pasos:
 --   1) Desde otra base (ej. "postgres"), en pgAdmin o psql:
