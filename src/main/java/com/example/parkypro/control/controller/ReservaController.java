@@ -43,9 +43,7 @@ public class ReservaController {
     @Autowired
     private ILimpiadorService limpiadorService;
 
-    // ---------- Historial ----------
 
-    // q = texto del buscador (opcional). Plantilla: templates/reservas.html
     @GetMapping
     public String historial(@RequestParam(value = "q", required = false) String q, Model model) {
         model.addAttribute("reservas", reservaService.listar(q));
