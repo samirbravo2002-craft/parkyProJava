@@ -2,122 +2,125 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <!--
 
-    INICIO DE SESIÓN (GET /login -> HomeController.login). Es la única pantalla sin el layout.
+    INICIO DE SESIÓN (GET /login -> HomeController.login).
+    Usa los estilos comunes de fragments/layout :: head, pero no el encabezado (no hay sesión).
     El formulario envía "username" (el correo) y "password" a POST /login, que procesa
-    Spring Security (ver SecurityConfig y UsuarioDetailService).
+    Spring Security (ver SecurityConfig y UsuarioDetailService). Después de entrar, cada rol
+    va a su módulo: el cliente a /cliente/reservas y el personal a /reservas/nueva.
     Spring agrega ?error cuando la clave es incorrecta y ?logout al cerrar sesión.
 -->
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            /* Fondo azul oscuro degradado (color secundario) */
-            background: linear-gradient(135deg, #0a192f 0%, #173a6e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .login-card {
-            border: none;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-            background-color: #ffffff;
-        }
-        .card-header-custom {
-            /* Negro con borde inferior amarillo dominante */
-            background-color: #121212;
-            color: #ffffff;
-            border-bottom: 5px solid #ffc107;
-            padding: 2rem 1.5rem;
-            text-align: center;
-        }
-        .btn-amarillo {
-            /* Botón amarillo dominante con texto negro para máximo contraste */
-            background-color: #ffc107;
-            border-color: #ffc107;
-            color: #121212;
-            font-weight: 700;
-            transition: all 0.25s ease;
-        }
-        .btn-amarillo:hover {
-            background-color: #e0a800;
-            border-color: #d39e00;
-            color: #000000;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
-        }
-        .form-control:focus {
-            /* Resaltado azul y amarillo al escribir */
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.35);
-        }
-        .input-group-text {
-            background-color: #121212;
-            color: #ffc107;
-            border-color: #121212;
-        }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
 <body>
 
-    <div class="container px-3">
-        <div class="row justify-content-center">
-            <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
-                
-                <div class="card login-card">
-                    <div class="card-header-custom">
-                        <div class="mb-2">
-                           <img th:src="@{/img/logo.png}" alt="ParkyPro" height="70">
-                        </div>
-                        <h2 class="fw-bold mb-0">Iniciar sesión</h2>
-                        <small class="text-secondary">Módulo de control · Administrador y Controlador</small>
-                    </div>
+    <style>
+        .login-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+        }
 
-                    <div class="card-body p-4 p-md-5">
-                        <div class="alert alert-danger d-flex align-items-center py-2" role="alert" th:if="${param.error}">
-                            <div>Correo o contraseña incorrectos, o el usuario no tiene acceso al módulo de control.</div>
-                        </div>
+        .login-card {
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--pp-borde);
+            box-shadow: 0 20px 50px rgba(28, 25, 36, 0.12);
+        }
 
-                        <div class="alert alert-primary d-flex align-items-center py-2" role="alert" th:if="${param.logout}">
-                            <div>Cerraste sesión correctamente.</div>
-                        </div>
+        .login-lado {
+            background: var(--pp-oscuro);
+            color: #fff;
+        }
 
-                        <form th:action="@{/login}" method="post">
-                            
-                            <div class="mb-3">
-                                <label for="username" class="form-label fw-semibold text-dark">Correo</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control form-control-lg fs-6" id="username" name="username" placeholder="tucorreo@ejemplo.com" autocomplete="username" required autofocus>
+        .login-lado h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.045em;
+        }
+
+        .login-lado h1 span {
+            color: var(--pp-naranja);
+        }
+
+        .login-lado p {
+            color: #c9c3d3;
+        }
+
+        [data-bs-theme="dark"] .login-card {
+            background: #1d1a25;
+        }
+    </style>
+
+    <main class="login-wrap">
+        <div class="container px-3">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-9 col-xl-8">
+                    <div class="login-card">
+                        <div class="row g-0">
+
+                            <!-- Lado oscuro -->
+                            <div class="col-md-5 login-lado p-4 p-md-5 d-flex flex-column">
+                                <a th:href="@{/}" class="d-flex align-items-center gap-2 text-white fw-bold fs-5 text-decoration-none mb-5">
+                                    <span class="logo-tile"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
+                                </a>
+                                <h1 class="mb-3">Bienvenido<br><span>de nuevo.</span></h1>
+                                <p class="small mb-0">Agenda tu cupo, agrega un lavado y consulta tus comprobantes.</p>
+                            </div>
+
+                            <!-- Formulario -->
+                            <div class="col-md-7 p-4 p-md-5">
+                                <div class="etiqueta-seccion mb-2">Tu cuenta</div>
+                                <h2 class="fw-bold mb-4">Iniciar sesión</h2>
+
+                                <div class="alert alert-danger py-2 small" role="alert" th:if="${param.error}">
+                                    Correo o contraseña incorrectos, o el usuario no tiene acceso.
+                                </div>
+                                <div class="alert alert-success py-2 small" role="alert" th:if="${param.logout}">
+                                    Cerraste sesión correctamente.
+                                </div>
+                                <!-- Viene de crear la cuenta (RegistroController) -->
+                                <div class="alert alert-success py-2 small" role="alert" th:if="${param.registrado}">
+                                    ¡Tu cuenta quedó creada! Inicia sesión con tu correo y tu contraseña.
+                                </div>
+
+                                <form th:action="@{/login}" method="post">
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label fw-semibold">Correo</label>
+                                        <input type="text" class="form-control form-control-lg fs-6" id="username" name="username"
+                                               th:value="${correoRegistrado}"
+                                               placeholder="tucorreo@ejemplo.com" autocomplete="username" required autofocus>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="password" class="form-label fw-semibold">Contraseña</label>
+                                        <input type="password" class="form-control form-control-lg fs-6" id="password" name="password"
+                                               placeholder="••••••••" autocomplete="current-password" required>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-naranja btn-lg">
+                                            Entrar <i class="bi bi-arrow-right ms-1"></i>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <p class="text-center small text-secondary mt-4 mb-2">
+                                    ¿No tienes cuenta? <a th:href="@{/registro}" class="fw-semibold">Crear cuenta</a>
+                                </p>
+                                <div class="text-center">
+                                    <a th:href="@{/}" class="small text-secondary text-decoration-none">
+                                        <i class="bi bi-arrow-left me-1"></i>Volver al inicio
+                                    </a>
                                 </div>
                             </div>
-
-                            <div class="mb-4">
-                                <label for="password" class="form-label fw-semibold text-dark">Contraseña</label>
-                                <div class="input-group">
-                                    <input type="password" class="form-control form-control-lg fs-6" id="password" name="password" placeholder="••••••••" required>
-                                </div>
-                            </div>
-
-                            <div class="d-grid mt-4">
-                                <button type="submit" class="btn btn-amarillo btn-lg">
-                                    Entrar
-                                </button>
-                            </div>
-
-                        </form>
+                        </div>
                     </div>
                 </div>
-
             </div>
         </div>
-    </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

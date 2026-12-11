@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    AGREGAR / EDITAR VEHÍCULO (GET /cliente/vehiculos/nuevo y /cliente/vehiculos/editar/{placa})
+    Datos: ${form} (VehiculoForm), ${editando} y ${tipos}.
+    Al editar, la placa no se puede cambiar (es la llave de la tabla vehiculo).
+    Se envía a POST /cliente/vehiculos/guardar.
+-->
+<head th:replace="~{fragments/layout :: head(${editando ? 'Editar vehículo' : 'Agregar vehículo'})}"></head>
+<body>
+
+    <div th:replace="~{cliente/fragmentos :: header('vehiculos')}"></div>
+
+    <main class="container-xxl my-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-6">
+
+                <form th:action="@{/cliente/vehiculos/guardar}" th:object="${form}" method="post">
+                    <input type="hidden" name="editando" th:value="${editando}">
+
+                    <div class="card card-panel">
+                        <div class="card-header" th:text="${editando} ? 'Editar vehículo' : 'Agregar vehículo'"></div>
+                        <div class="card-body p-4">
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold" for="placa">Placa</label>
+                                <input type="text" id="placa" class="form-control form-control-lg text-uppercase fw-bold"
+                                       th:field="*{placa}" maxlength="7" placeholder="ABC123" autocomplete="off"
+                                       data-solo="alfanum" th:readonly="${editando}" required>
+                                <div class="form-text" th:unless="${editando}">Entre 5 y 7 letras o números, sin espacios.</div>
+                                <div class="form-text" th:if="${editando}">La placa no se puede cambiar.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold d-block">Tipo de vehículo</label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <th:block th:each="t : ${tipos}">
+                                        <input type="radio" class="btn-check" th:field="*{idTipoVehiculo}"
+                                               th:value="${t.idTipoVehiculo}" autocomplete="off">
+                                        <label class="btn btn-outline-dark px-4 py-2" th:for="${#ids.prev('idTipoVehiculo')}"
+                                               th:text="${t.nombre}">Carro</label>
+                                    </th:block>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="marca">Marca <span class="text-secondary fw-normal">(opcional)</span></label>
+                                    <input type="text" class="form-control" th:field="*{marca}" maxlength="20" data-solo="texto">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="modelo">Modelo <span class="text-secondary fw-normal">(opcional)</span></label>
+                                    <input type="text" class="form-control" th:field="*{modelo}" maxlength="20" data-solo="texto">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="color">Color <span class="text-secondary fw-normal">(opcional)</span></label>
+                                    <input type="text" class="form-control" th:field="*{color}" maxlength="11" data-solo="letras">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <a th:href="@{/cliente/vehiculos}" class="btn btn-outline-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-amarillo px-4">Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+    <script>
+        // Placa en mayúsculas mientras se escribe
+        (function () {
+            var placa = document.getElementById('placa');
+            placa.addEventListener('input', function () { placa.value = placa.value.toUpperCase(); });
+        })();
+    </script>
+</body>
+</html>

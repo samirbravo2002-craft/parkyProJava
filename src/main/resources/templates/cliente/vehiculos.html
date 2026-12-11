@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    MIS VEHÍCULOS (GET /cliente/vehiculos -> MisVehiculosController.lista)
+    Datos: ${vehiculos} (solo los del cliente que inició sesión).
+    Eliminar -> POST /cliente/vehiculos/eliminar (si tiene reservas solo se desactiva).
+    Activar  -> POST /cliente/vehiculos/activar.
+-->
+<head th:replace="~{fragments/layout :: head('Mis vehículos')}"></head>
+<body>
+
+    <div th:replace="~{cliente/fragmentos :: header('vehiculos')}"></div>
+
+    <main class="container-xxl my-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="fw-bold text-dark mb-0">Mis vehículos</h2>
+            <a th:href="@{/cliente/vehiculos/nuevo}" class="btn btn-amarillo">
+                <i class="bi bi-plus-lg me-1"></i>Agregar vehículo
+            </a>
+        </div>
+
+        <div class="card card-panel overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-custom">
+                    <thead>
+                        <tr>
+                            <th class="py-3 ps-3">Placa</th>
+                            <th class="py-3">Tipo</th>
+                            <th class="py-3">Marca</th>
+                            <th class="py-3">Modelo</th>
+                            <th class="py-3">Color</th>
+                            <th class="py-3">Estado</th>
+                            <th class="py-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="v : ${vehiculos}">
+                            <td class="ps-3"><span class="badge text-bg-dark fs-6" th:text="${v.placa}"></span></td>
+                            <td th:text="${v.tipoVehiculo != null ? v.tipoVehiculo.nombre : '—'}"></td>
+                            <td th:text="${v.marca != null ? v.marca : '—'}"></td>
+                            <td th:text="${v.modelo != null ? v.modelo : '—'}"></td>
+                            <td th:text="${v.color != null ? v.color : '—'}"></td>
+                            <td>
+                                <span class="badge" th:classappend="${v.activo} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${v.activo} ? 'Activo' : 'Inactivo'"></span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <a th:href="@{/cliente/vehiculos/editar/{p}(p=${v.placa})}" class="btn btn-outline-primary btn-sm">
+                                        Editar
+                                    </a>
+                                    <form th:if="${v.activo}" th:action="@{/cliente/vehiculos/eliminar}" method="post" class="m-0"
+                                          onsubmit="return confirm('¿Eliminar este vehículo? Si tiene reservas solo quedará inactivo.');">
+                                        <input type="hidden" name="placa" th:value="${v.placa}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                                    </form>
+                                    <form th:unless="${v.activo}" th:action="@{/cliente/vehiculos/activar}" method="post" class="m-0">
+                                        <input type="hidden" name="placa" th:value="${v.placa}">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Activar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(vehiculos)}">
+                            <td colspan="7" class="text-center text-secondary py-5">
+                                Aún no tienes vehículos. Agrega uno para poder reservar.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

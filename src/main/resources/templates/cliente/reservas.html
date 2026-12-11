@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    MIS RESERVAS (GET /cliente/reservas -> MisReservasController.historial)
+    Es la pantalla de inicio del cliente después de iniciar sesión.
+    Datos: ${reservas} (solo las del cliente que inició sesión).
+-->
+<head th:replace="~{fragments/layout :: head('Mis reservas')}"></head>
+<body>
+
+    <div th:replace="~{cliente/fragmentos :: header('reservas')}"></div>
+
+    <main class="container-xxl my-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="fw-bold text-dark mb-0">Mis reservas</h2>
+            <a th:href="@{/cliente/reservas/nueva}" class="btn btn-amarillo">
+                <i class="bi bi-plus-lg me-1"></i>Nueva reserva
+            </a>
+        </div>
+
+        <div class="card card-panel overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-custom small">
+                    <thead>
+                        <tr>
+                            <th class="py-3 ps-3">Voucher</th>
+                            <th class="py-3">Placa</th>
+                            <th class="py-3">Parqueadero</th>
+                            <th class="py-3">Lavado</th>
+                            <th class="py-3">Fecha</th>
+                            <th class="py-3">Entrada</th>
+                            <th class="py-3">Salida</th>
+                            <th class="py-3">Pago</th>
+                            <th class="py-3 text-end">Total</th>
+                            <th class="py-3">Estado</th>
+                            <th class="py-3 text-center">Comprobante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reservas}">
+                            <td class="ps-3 fw-semibold" th:text="${r.codigoVoucher}"></td>
+                            <td><span class="badge text-bg-dark fs-6" th:text="${r.vehiculo.placa}"></span></td>
+                            <td th:text="${r.servicioParqueadero.nombre}"></td>
+                            <td th:text="${r.servicioLavado != null} ? ${r.servicioLavado.nombre} : '—'"></td>
+                            <td th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${#temporals.format(r.horaEntrada, 'HH:mm')}"></td>
+                            <td th:text="${r.horaSalida != null} ? ${#temporals.format(r.horaSalida, 'HH:mm')} : '—'"></td>
+                            <td th:text="${r.metodoPago}"></td>
+                            <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(r.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${r.activa} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${r.estadoTexto}"></span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/cliente/reservas/voucher/{id}(id=${r.idReserva})}" class="btn btn-outline-primary btn-sm">Ver</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reservas)}">
+                            <td colspan="11" class="text-center text-secondary py-5">
+                                Aún no tienes reservas.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

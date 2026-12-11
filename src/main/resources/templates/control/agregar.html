@@ -55,7 +55,7 @@
                             <td class="text-center">
                                 <div class="d-inline-flex gap-1">
                                     <a th:href="@{/detalle(id=${cli.noDocumento})}" class="btn btn-outline-primary btn-sm" title="Ver detalles">Ver</a>
-                                    <a th:href="@{/editarCliente(id=${cli.noDocumento})}" class="btn btn-outline-warning btn-sm text-dark" title="Editar">Editar</a>
+                                    <a th:href="@{/editarCliente(id=${cli.noDocumento})}" class="btn btn-outline-primary btn-sm" title="Editar">Editar</a>
                                     <form th:if="${esAdmin}" th:action="@{/eliminarCliente}" method="post" class="m-0"
                                           onsubmit="return confirm('¿Eliminar este cliente?');">
                                         <input type="hidden" name="id" th:value="${cli.noDocumento}">
@@ -116,7 +116,7 @@
                             <td class="text-center">
                                 <div class="d-inline-flex gap-1">
                                     <a th:href="@{/detalleLimp(id=${limp.idLimpiador})}" class="btn btn-outline-primary btn-sm" title="Ver detalles">Ver</a>
-                                    <a th:href="@{/editarLimpiador(id=${limp.idLimpiador})}" class="btn btn-outline-warning btn-sm text-dark" title="Editar">Editar</a>
+                                    <a th:href="@{/editarLimpiador(id=${limp.idLimpiador})}" class="btn btn-outline-primary btn-sm" title="Editar">Editar</a>
                                     <form th:if="${esAdmin}" th:action="@{/eliminarLimpiador}" method="post" class="m-0"
                                           onsubmit="return confirm('¿Eliminar este limpiador?');">
                                         <input type="hidden" name="id" th:value="${limp.idLimpiador}">

@@ -2,229 +2,427 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <!--
     PÁGINA DE INICIO (GET / -> HomeController.index). Es pública: se ve sin iniciar sesión.
-    Estructura: barra superior (logo + Login/Registrarse), imagen principal a la izquierda,
-    tres tarjetas de servicios a la derecha (parqueadero, reserva, lavado) y pie de página.
-    Las imágenes están en static/img. Si ya hay sesión (usuarioActual lo pone ModeloGlobal)
-    se muestra "Ir al panel" en lugar de Login / Registrarse.
+    Usa los estilos comunes de fragments/layout :: head (paleta, fuente Inter, botones).
+    Secciones: barra superior, portada (hero) con ilustración, "Cómo agendar", servicios y pie.
+    La ilustración del carro es un SVG dentro de esta página (no es una imagen de static/img).
+    "Crear cuenta" lleva a /registro (RegistroController, módulo cliente).
+    Si ya hay sesión (usuarioActual lo pone ModeloGlobal) se muestra "Ir a mi panel":
+    el cliente va a /cliente/reservas y el personal a /reservas/nueva.
 -->
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ParkyPro - Parqueadero y lavado</title>
-    <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<head th:replace="~{fragments/layout :: head('Parqueadero y lavado')}"></head>
+<body class="inicio">
+
     <style>
-        body {
-            background-color: #eef1f6;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        /* ---- Solo para la página de inicio ---- */
+        .inicio-barra {
+            background: var(--pp-oscuro);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* ---- Barra superior ---- */
-        .barra {
-            background-color: #121212;
-            border-bottom: 4px solid #ffc107;
-        }
-
-        .barra .marca {
+        .inicio-barra .marca {
             color: #fff;
             font-weight: 800;
-            font-size: 1.5rem;
+            font-size: 1.3rem;
+            letter-spacing: -0.02em;
             text-decoration: none;
         }
 
-        .btn-amarillo {
-            background-color: #ffc107;
-            color: #121212;
+        .inicio-barra .enlaces a {
+            color: #c9c3d3;
+            font-size: .9rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .inicio-barra .enlaces a:hover,
+        .inicio-barra .enlaces a.activo {
+            color: #fff;
+        }
+
+        .hero {
+            background: var(--pp-oscuro);
+            color: #fff;
+        }
+
+        .hero .pastilla {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            background: var(--pp-oscuro-2);
+            color: #ffb08f;
+            font-size: .7rem;
             font-weight: 700;
-            border: none;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: .4rem .75rem;
+            border-radius: .4rem;
         }
 
-        .btn-amarillo:hover {
-            background-color: #e0a800;
-            color: #121212;
+        .hero .pastilla::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--pp-naranja);
         }
 
-        /* ---- Imagen principal ---- */
-        /* La imagen se muestra completa (sin recortar); su alto marca el alto de toda la fila */
-        .principal {
-            border-radius: 1rem;
+        .hero h1 {
+            font-size: clamp(2.4rem, 5vw, 4.1rem);
+            white-space: nowrap;
+            font-weight: 900;
+            line-height: .98;
+            letter-spacing: -0.05em;
+        }
+
+        .hero h1 .acento {
+            color: var(--pp-naranja);
+        }
+
+        .hero .bajada {
+            color: #c9c3d3;
+            max-width: 26rem;
+            line-height: 1.6;
+        }
+
+        .ilustracion {
+            position: relative;
+            border-radius: 1.5rem;
             overflow: hidden;
-            border: 2px solid #121212;
-            background: #121212;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            background: var(--pp-oscuro-2);
         }
 
-        .principal img {
+        .ilustracion svg {
             display: block;
             width: 100%;
             height: auto;
         }
 
-        /* ---- Tarjetas de servicios (solo informativas, no son enlaces) ---- */
-        /* La columna se estira al alto de la foto principal y las 3 tarjetas se reparten ese alto */
-        .servicios {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .servicio {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            border-radius: 1rem;
-            overflow: hidden;
-            border: 2px solid #121212;
-            background: #121212;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-        }
-
-        .servicio .foto {
-            flex: 1;
-            position: relative;
-            min-height: 160px;
-        }
-
-        .servicio .foto img {
+        .ilustracion .sello {
             position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .servicio .nombre {
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.1rem;
-            padding: .75rem 1.1rem;
-            border-top: 4px solid #ffc107;
+            left: 1rem;
+            bottom: 1rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: .5rem;
+            background: #fff3d6;
+            color: var(--pp-oscuro);
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            padding: .4rem .7rem .4rem .45rem;
+            border-radius: .5rem;
+            transform: rotate(-4deg);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
         }
 
-        .servicio .nombre i {
-            color: #ffc107;
+        /* Cómo agendar */
+        .pasos {
+            background: var(--pp-durazno);
+            border-radius: 1.25rem;
         }
 
-        /* ---- Pie de página ---- */
-        .pie {
-            background-color: #121212;
-            border-top: 4px solid #ffc107;
-            color: #c9ced6;
+        .paso {
+            background: var(--pp-durazno-claro);
+            border-radius: .75rem;
+            height: 100%;
         }
 
-        .pie h6 {
-            color: #ffc107;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            margin-bottom: 1rem;
-        }
-
-        .pie a {
-            color: #c9ced6;
-            text-decoration: none;
-        }
-
-        .pie a:hover {
-            color: #ffc107;
-        }
-
-        .pie .columna {
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .pie .icono-redondo {
+        .paso .num {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            font-size: 1.2rem;
+            border-radius: .45rem;
+            background: var(--pp-durazno);
+            color: var(--pp-cafe);
+            font-size: .75rem;
+            font-weight: 800;
         }
 
-        .pie .icono-redondo:hover {
-            border-color: #ffc107;
+        .paso.destacado {
+            background: var(--pp-oscuro);
+            color: #fff;
         }
 
-        .pie .copy {
-            border-top: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: .85rem;
+        .paso.destacado .num {
+            background: var(--pp-naranja);
+            color: var(--pp-oscuro);
         }
 
-        /* En pantallas pequeñas las columnas del pie van una debajo de otra */
-        @media (max-width: 767.98px) {
-            .pie .columna {
-                border-left: none;
-                border-top: 1px solid rgba(255, 255, 255, 0.15);
-                padding-top: 1.25rem;
-            }
+        .paso small {
+            color: var(--pp-gris);
         }
+
+        .paso.destacado small {
+            color: #c9c3d3;
+        }
+
+        .flecha-paso {
+            color: var(--pp-cafe);
+            font-size: 1.25rem;
+        }
+
+        /* Servicios */
+        .titulo-grande {
+            font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+        }
+
+        .servicio-card {
+            border-radius: 1.25rem;
+            height: 100%;
+        }
+
+        .servicio-card.oscura {
+            background: var(--pp-oscuro-2);
+            color: #fff;
+        }
+
+        .servicio-card.oscura p {
+            color: #c9c3d3;
+        }
+
+        .servicio-card.lavanda {
+            background: var(--pp-lavanda);
+        }
+
+        .servicio-card.lavanda p {
+            color: var(--pp-gris);
+        }
+
+        .servicio-card .icono {
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: .7rem;
+            font-size: 1.25rem;
+        }
+
+        .servicio-card.oscura .icono {
+            background: var(--pp-durazno);
+            color: var(--pp-oscuro);
+        }
+
+        .servicio-card.lavanda .icono {
+            background: #d9cff0;
+            color: #4b3f6b;
+        }
+
+        .servicio-card .numero {
+            font-size: .8rem;
+            font-weight: 600;
+            opacity: .7;
+        }
+
+        .servicio-card.lavanda .etiqueta-seccion {
+            color: #6b4fa3;
+        }
+
+        .servicio-card.oscura .etiqueta-seccion {
+            color: #ffb08f;
+        }
+
+        [data-bs-theme="dark"] .pasos { background: #3a2a26; }
+        [data-bs-theme="dark"] .paso { background: #2a2128; }
+        [data-bs-theme="dark"] .paso:not(.destacado) small { color: #c9c3d3; }
+        [data-bs-theme="dark"] .servicio-card.lavanda { background: #2a2540; color: #ece8f2; }
+        [data-bs-theme="dark"] .servicio-card.lavanda p { color: #c9c3d3; }
+        [data-bs-theme="dark"] .servicio-card.lavanda .etiqueta-seccion { color: #c5b3ef; }
     </style>
-</head>
-<body>
 
     <!-- ===================== BARRA SUPERIOR ===================== -->
-    <nav class="barra py-3">
+    <nav class="inicio-barra py-3">
         <div class="container-xl d-flex justify-content-between align-items-center px-3">
-            <a th:href="@{/}" class="marca d-flex align-items-center">
-                <img th:src="@{/img/logo.png}" alt="" height="40" class="me-2"> ParkyPro
+            <a th:href="@{/}" class="marca d-flex align-items-center gap-2">
+                <span class="logo-tile"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
             </a>
+
+            <div class="enlaces d-none d-md-flex gap-4">
+                <a href="#" class="activo">Inicio</a>
+                <a href="#como-funciona">Cómo funciona</a>
+                <a href="#servicios">Servicios</a>
+            </div>
 
             <!-- Sin sesión -->
             <div class="d-flex align-items-center gap-2" th:unless="${usuarioActual}">
-                <a th:href="@{/login}" class="btn btn-outline-light fw-semibold px-3">Login</a>
-                <!-- Registrarse: sin funcionalidad por ahora -->
-                <button type="button" class="btn btn-amarillo px-3">Registrarse</button>
+                <a th:href="@{/login}" class="btn btn-fantasma btn-sm px-3">Iniciar sesión</a>
+                <!-- Crear cuenta de cliente (RegistroController) -->
+                <a th:href="@{/registro}" class="btn btn-naranja btn-sm px-3">Crear cuenta</a>
             </div>
 
             <!-- Con sesión -->
             <div class="d-flex align-items-center gap-3" th:if="${usuarioActual}">
-                <span class="text-white small d-none d-sm-inline" th:text="${usuarioActual}"></span>
-                <a th:href="@{/reservas/nueva}" class="btn btn-amarillo px-3">Ir al panel</a>
+                <span class="text-white small d-none d-lg-inline" th:text="${usuarioActual}"></span>
+                <a th:href="${esCliente} ? @{/cliente/reservas} : @{/reservas/nueva}" class="btn btn-naranja btn-sm px-3">Ir a mi panel</a>
             </div>
         </div>
     </nav>
 
-    <!-- ===================== CONTENIDO ===================== -->
-    <main class="container-lg my-4 my-lg-5 px-3">
-        <div class="row g-4 justify-content-center">
+    <!-- ===================== PORTADA ===================== -->
+    <section class="hero pb-5">
+        <div class="container-xl px-3 pt-4 pt-lg-5 pb-lg-4">
+            <div class="row g-5 align-items-center">
 
-            <!-- Imagen principal: se ve completa, sin recortar -->
-            <div class="col-md-7 col-lg-5">
-                <div class="principal">
-                    <img th:src="@{/img/toreto.jpg}" alt="Vehículo en el parqueadero ParkyPro">
+                <div class="col-lg-6">
+                    <span class="pastilla mb-4">Parqueadero + lavado</span>
+                    <h1 class="mb-4">Tu parqueadero,<br><span class="acento">sin vueltas.</span></h1>
+                    <p class="bajada mb-4">Crea una cuenta para agendar tu cupo y, si quieres, agrega un lavado a tu reserva.</p>
+
+                    <div class="d-flex flex-wrap gap-2" th:unless="${usuarioActual}">
+                        <a th:href="@{/registro}" class="btn btn-naranja px-4 py-2">
+                            Crear cuenta <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <a th:href="@{/login}" class="btn btn-fantasma px-4 py-2">Iniciar sesión</a>
+                    </div>
+                    <div th:if="${usuarioActual}">
+                        <a th:href="${esCliente} ? @{/cliente/reservas} : @{/reservas/nueva}" class="btn btn-naranja px-4 py-2">
+                            Ir a mi panel <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Servicios (no llevan a ninguna página) -->
-            <div class="col-md-5 col-lg-4">
-                <div class="servicios">
-                    <div class="servicio">
-                        <div class="foto"><img th:src="@{/img/parqueo.jpg}" alt="Parqueadero"></div>
-                        <div class="nombre">Parqueadero <i class="bi bi-p-square-fill"></i></div>
-                    </div>
-                    <div class="servicio">
-                        <div class="foto"><img th:src="@{/img/reserva.jpg}" alt="Reserva"></div>
-                        <div class="nombre">Reserva <i class="bi bi-calendar-check-fill"></i></div>
-                    </div>
-                    <div class="servicio">
-                        <div class="foto"><img th:src="@{/img/lavado.jpg}" alt="Lavado"></div>
-                        <div class="nombre">Lavado <i class="bi bi-droplet-fill"></i></div>
+                <!-- Ilustración: carro entrando a un cupo -->
+                <div class="col-lg-6">
+                    <div class="ilustracion">
+                        <svg viewBox="0 0 600 420" role="img" aria-label="Carro estacionado en un cupo del parqueadero">
+                            <!-- Líneas del piso -->
+                            <g stroke="#3a3445" stroke-width="7" stroke-linecap="round">
+                                <line x1="20" y1="70" x2="70" y2="10" />
+                                <line x1="520" y1="160" x2="600" y2="195" />
+                                <line x1="555" y1="420" x2="600" y2="360" />
+                            </g>
+                            <line x1="150" y1="320" x2="330" y2="420" stroke="#4a4356" stroke-width="6"
+                                  stroke-dasharray="22 18" stroke-linecap="round" />
+
+                            <g transform="translate(318 205) rotate(28)">
+                                <!-- Cupo (tres lados) -->
+                                <path d="M-118 215 L-118 -200 L118 -200 L118 215" fill="none" stroke="#f3e2b3"
+                                      stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+
+                                <!-- Sombra -->
+                                <rect x="-70" y="-140" width="150" height="300" rx="58" fill="#15121b" opacity=".55" />
+
+                                <!-- Carrocería -->
+                                <rect x="-75" y="-150" width="150" height="300" rx="58" fill="#ff7a45" />
+
+                                <!-- Espejos -->
+                                <ellipse cx="-84" cy="-48" rx="12" ry="7" fill="#e85a2a" />
+                                <ellipse cx="84" cy="-48" rx="12" ry="7" fill="#e85a2a" />
+
+                                <!-- Capó -->
+                                <path d="M-28 -138 Q-34 -110 -36 -84" fill="none" stroke="#f2652d" stroke-width="4" stroke-linecap="round" />
+                                <path d="M28 -138 Q34 -110 36 -84" fill="none" stroke="#f2652d" stroke-width="4" stroke-linecap="round" />
+
+                                <!-- Vidrio delantero -->
+                                <path d="M-60 -72 Q0 -94 60 -72 L50 -26 L-50 -26 Z" fill="#2d2836" />
+                                <!-- Techo -->
+                                <rect x="-50" y="-26" width="100" height="88" rx="14" fill="#ff9163" />
+                                <!-- Ventanas laterales -->
+                                <rect x="-63" y="-20" width="9" height="78" rx="4" fill="#2d2836" />
+                                <rect x="54" y="-20" width="9" height="78" rx="4" fill="#2d2836" />
+                                <!-- Vidrio trasero -->
+                                <path d="M-50 62 L50 62 L58 100 Q0 114 -58 100 Z" fill="#2d2836" />
+
+                                <!-- Luces -->
+                                <ellipse cx="-44" cy="-140" rx="15" ry="7" fill="#fff3d6" />
+                                <ellipse cx="44" cy="-140" rx="15" ry="7" fill="#fff3d6" />
+                                <rect x="-62" y="140" width="28" height="6" rx="3" fill="#c2402a" />
+                                <rect x="34" y="140" width="28" height="6" rx="3" fill="#c2402a" />
+                            </g>
+
+                            <!-- Flecha -->
+                            <g transform="translate(505 300) rotate(30)" fill="#f3e2b3">
+                                <path d="M-11 45 L-11 0 L-27 0 L0 -36 L27 0 L11 0 L11 45 Z" />
+                            </g>
+                        </svg>
+
+                        <div class="sello">
+                            <span class="logo-tile sm"><img th:src="@{/img/logo.png}" alt=""></span> PARQUEADERO
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
+    </section>
+
+    <!-- ===================== CÓMO AGENDAR ===================== -->
+    <section id="como-funciona" class="container-xl px-3 mt-4 mt-lg-5">
+        <div class="pasos p-3 p-md-4">
+            <h2 class="fs-4 fw-bold mb-3">Cómo agendar con ParkyPro</h2>
+            <div class="row g-2 align-items-stretch">
+                <div class="col-md">
+                    <div class="paso destacado p-3 d-flex gap-3">
+                        <span class="num">01</span>
+                        <div>
+                            <div class="fw-bold small">Crea tu cuenta</div>
+                            <small>Regístrate o inicia sesión si ya tienes cuenta.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-auto d-none d-md-flex align-items-center flecha-paso"><i class="bi bi-arrow-right"></i></div>
+                <div class="col-md">
+                    <div class="paso p-3 d-flex gap-3">
+                        <span class="num">02</span>
+                        <div>
+                            <div class="fw-bold small">Agenda tu cupo</div>
+                            <small>Elige tu vehículo y el servicio por hora, día o mes.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-auto d-none d-md-flex align-items-center flecha-paso"><i class="bi bi-arrow-right"></i></div>
+                <div class="col-md">
+                    <div class="paso p-3 d-flex gap-3">
+                        <span class="num">03</span>
+                        <div>
+                            <div class="fw-bold small">Agrega un lavado</div>
+                            <small>Si lo necesitas, inclúyelo en tu reserva.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== SERVICIOS ===================== -->
+    <section id="servicios" class="container-xl px-3 my-5 pt-lg-3">
+        <div class="etiqueta-seccion mb-2">Servicios ParkyPro</div>
+        <h2 class="titulo-grande mb-2">Parquea y aprovecha el tiempo.</h2>
+        <p class="text-secondary mb-4">Con tu cuenta puedes reservar un cupo y añadir un lavado si lo necesitas.</p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="servicio-card oscura p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <span class="icono"><i class="bi bi-car-front"></i></span>
+                        <span class="numero">01</span>
+                    </div>
+                    <div class="etiqueta-seccion mb-1">Estacionamiento</div>
+                    <h3 class="fs-4 fw-bold mb-2">Reserva de parqueadero</h3>
+                    <p class="small mb-0">Consulta los cupos disponibles y elige el servicio por hora, día o mes que te convenga.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="servicio-card lavanda p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <span class="icono"><i class="bi bi-droplet"></i></span>
+                        <span class="numero">02</span>
+                    </div>
+                    <div class="etiqueta-seccion mb-1">Servicio adicional</div>
+                    <h3 class="fs-4 fw-bold mb-2">Lavado de vehículo</h3>
+                    <p class="small mb-0">Agrega un lavado a tu reserva para que tu vehículo esté limpio cuando vuelvas por él.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- ===================== PIE DE PÁGINA ===================== -->
     <footer th:replace="~{fragments/layout :: pie}"></footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

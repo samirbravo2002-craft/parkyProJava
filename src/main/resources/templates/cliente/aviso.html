@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    AVISO DEL MÓDULO CLIENTE (lo muestra ErroresCliente cuando falla una regla sin manejar).
+    Datos: ${error}, que se pinta con el fragmento "mensajes" del encabezado.
+-->
+<head th:replace="~{fragments/layout :: head('Aviso')}"></head>
+<body>
+
+    <div th:replace="~{cliente/fragmentos :: header('')}"></div>
+
+    <main class="container-xxl my-5 text-center">
+        <p class="text-secondary">Si crees que es un error, comunícate con el parqueadero.</p>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

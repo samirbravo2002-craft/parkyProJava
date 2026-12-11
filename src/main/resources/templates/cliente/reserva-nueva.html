@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    NUEVA RESERVA DEL CLIENTE (GET /cliente/reservas/nueva -> MisReservasController.nueva)
+    Listas del controlador: vehiculos (solo los activos del cliente), serviciosParqueadero,
+    serviciosLavado y metodosPago. Cada <option> lleva data-tipo / data-precio para el JavaScript.
+
+    Diferencias con la reserva del módulo control:
+      - El cliente elige uno de SUS vehículos (no escribe placa ni tipo).
+      - No elige limpiador: el sistema asigna uno.
+      - En efectivo no escribe monto: paga el valor exacto en el parqueadero.
+    El total es informativo: el servidor toma los precios de la base de datos.
+-->
+<head th:replace="~{fragments/layout :: head('Nueva reserva')}"></head>
+<body>
+
+    <div th:replace="~{cliente/fragmentos :: header('nueva')}"></div>
+
+    <main class="container-xxl my-4">
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-lg-6">
+
+        <!-- Sin vehículos no se puede reservar -->
+        <div class="card card-panel text-center p-5" th:if="${#lists.isEmpty(vehiculos)}">
+            <p class="mb-3">Para reservar primero debes tener al menos un vehículo activo.</p>
+            <div>
+                <a th:href="@{/cliente/vehiculos/nuevo}" class="btn btn-amarillo">Agregar vehículo</a>
+            </div>
+        </div>
+
+        <form id="formReserva" th:action="@{/cliente/reservas/guardar}" th:object="${form}" method="post"
+              novalidate th:unless="${#lists.isEmpty(vehiculos)}">
+
+            <div class="card card-panel">
+                <div class="card-header">Nueva reserva</div>
+                <div class="card-body p-4">
+
+                    <!-- Vehículo -->
+                    <h6 class="fw-bold text-uppercase small text-secondary mb-3">Mi vehículo</h6>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <th:block th:each="v : ${vehiculos}">
+                            <input type="radio" class="btn-check" th:field="*{placa}" th:value="${v.placa}" autocomplete="off"
+                                   th:attr="data-tipo=${v.tipoVehiculo != null ? v.tipoVehiculo.idTipoVehiculo : ''}">
+                            <label class="btn btn-outline-dark px-4 py-2 text-start" th:for="${#ids.prev('placa')}">
+                                <span class="fw-bold d-block" th:text="${v.placa}">ABC123</span>
+                                <small th:text="${v.tipoVehiculo != null ? v.tipoVehiculo.nombre : 'Sin tipo'}">Carro</small>
+                            </label>
+                        </th:block>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Servicio de parqueadero -->
+                    <h6 class="fw-bold text-uppercase small text-secondary mb-3">Servicio de parqueadero</h6>
+                    <select class="form-select form-select-lg" th:field="*{idServicioParqueadero}">
+                        <option value="">Primero elige tu vehículo…</option>
+                        <option th:each="s : ${serviciosParqueadero}"
+                                th:value="${s.idServicioParqueadero}"
+                                th:attr="data-tipo=${s.tipoVehiculo.idTipoVehiculo},data-precio=${#numbers.formatDecimal(s.costo, 1, 'NONE', 0, 'POINT')}"
+                                th:text="${s.nombre + ' (' + s.tipoCobroTexto + ') — $' + #numbers.formatDecimal(s.costo, 1, 'POINT', 0, 'COMMA')}">
+                        </option>
+                    </select>
+
+                    <hr class="my-4">
+
+                    <!-- Lavado -->
+                    <h6 class="fw-bold text-uppercase small text-secondary mb-3">Servicio complementario: lavado</h6>
+                    <div class="form-check form-switch fs-5">
+                        <input class="form-check-input" type="checkbox" id="chkLavado"
+                               th:checked="${form.idServicioLavado != null}">
+                        <label class="form-check-label fw-semibold" for="chkLavado">Incluir lavado del vehículo</label>
+                    </div>
+                    <div id="bloqueLavado" class="mt-2 d-none">
+                        <select class="form-select" th:field="*{idServicioLavado}">
+                            <option value="">Selecciona el lavado…</option>
+                            <option th:each="s : ${serviciosLavado}"
+                                    th:value="${s.idServicioLavado}"
+                                    th:attr="data-tipo=${s.tipoVehiculo.idTipoVehiculo},data-precio=${#numbers.formatDecimal(s.costo, 1, 'NONE', 0, 'POINT')}"
+                                    th:text="${s.nombre + ' — $' + #numbers.formatDecimal(s.costo, 1, 'POINT', 0, 'COMMA')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Pago -->
+                    <h6 class="fw-bold text-uppercase small text-secondary mb-3">Método de pago</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <th:block th:each="m : ${metodosPago}">
+                            <input type="radio" class="btn-check" th:field="*{idMetodoPago}" th:value="${m.idMetodoPago}"
+                                   autocomplete="off" th:attr="data-efectivo=${m.efectivo}">
+                            <label class="btn btn-outline-dark" th:for="${#ids.prev('idMetodoPago')}" th:text="${m.nombre}">Efectivo</label>
+                        </th:block>
+                    </div>
+                    <div id="ayudaEfectivo" class="form-text d-none">Pagas el valor exacto al llegar al parqueadero.</div>
+                    <div id="bloqueRef" class="mt-2 d-none">
+                        <label class="form-label fw-semibold" for="referenciaPago">Referencia o N.º de aprobación
+                            <span class="text-secondary fw-normal">(opcional)</span></label>
+                        <input type="text" class="form-control" th:field="*{referenciaPago}" maxlength="60" data-solo="alfanum">
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-secondary">Total</div>
+                            <div class="fs-3 fw-bold" id="total">$0</div>
+                        </div>
+                        <button type="submit" id="btnReservar" class="btn btn-amarillo btn-lg px-5">Reservar</button>
+                    </div>
+                    <div id="aviso" class="alert alert-warning py-2 small mt-3 mb-0 d-none" role="alert"></div>
+                </div>
+            </div>
+        </form>
+
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+    <script>
+        (function () {
+            var form = document.getElementById('formReserva');
+            if (!form) { return; }   // el cliente no tiene vehículos
+
+            function $(id) { return document.getElementById(id); }
+            function fmt(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); }
+
+            var selParq = document.querySelector('select[name="idServicioParqueadero"]');
+            var selLav = document.querySelector('select[name="idServicioLavado"]');
+            var chk = $('chkLavado');
+
+            function vehiculo() { return document.querySelector('input[name="placa"]:checked'); }
+            function tipoActual() { var v = vehiculo(); return v ? v.getAttribute('data-tipo') : null; }
+            function metodo() { return document.querySelector('input[name="idMetodoPago"]:checked'); }
+
+            // Solo se muestran los servicios del tipo del vehículo elegido
+            function filtrar(sel) {
+                var t = tipoActual();
+                Array.prototype.forEach.call(sel.options, function (o) {
+                    if (!o.value) { return; }
+                    var ok = t !== null && o.getAttribute('data-tipo') === t;
+                    o.hidden = !ok;
+                    o.disabled = !ok;
+                });
+                var cur = sel.options[sel.selectedIndex];
+                if (cur && cur.value && cur.disabled) { sel.value = ''; }
+            }
+
+            function precio(sel) {
+                if (sel.disabled) { return 0; }
+                var o = sel.options[sel.selectedIndex];
+                return (o && o.value) ? parseFloat(o.getAttribute('data-precio')) : 0;
+            }
+
+            function actualizar() {
+                filtrar(selParq);
+                filtrar(selLav);
+                $('bloqueLavado').classList.toggle('d-none', !chk.checked);
+                selLav.disabled = !chk.checked;     // deshabilitado = no se envía al servidor
+
+                var m = metodo();
+                var efectivo = m !== null && m.getAttribute('data-efectivo') === 'true';
+                $('ayudaEfectivo').classList.toggle('d-none', !(m && efectivo));
+                $('bloqueRef').classList.toggle('d-none', !(m && !efectivo));
+
+                $('total').textContent = fmt(precio(selParq) + (chk.checked ? precio(selLav) : 0));
+            }
+
+            form.addEventListener('change', actualizar);
+
+            form.addEventListener('submit', function (e) {
+                var aviso = $('aviso');
+                var msg = null;
+                if (!vehiculo()) { msg = 'Selecciona uno de tus vehículos.'; }
+                else if (!selParq.value) { msg = 'Selecciona el servicio de parqueadero.'; }
+                else if (chk.checked && !selLav.value) { msg = 'Selecciona el tipo de lavado.'; }
+                else if (!metodo()) { msg = 'Selecciona un método de pago.'; }
+                if (msg) {
+                    e.preventDefault();
+                    aviso.textContent = msg;
+                    aviso.classList.remove('d-none');
+                    return;
+                }
+                $('btnReservar').disabled = true;   // evita doble clic = doble reserva
+            });
+
+            actualizar();
+        })();
+    </script>
+</body>
+</html>

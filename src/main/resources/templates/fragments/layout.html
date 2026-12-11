@@ -24,10 +24,16 @@
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Crea el token CSRF (y la sesión) ANTES de enviar la página: si se crea más abajo, en un
+         formulario, la respuesta ya pudo haberse enviado y Spring no puede crear la sesión -->
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <title th:text="${titulo} + ' - ParkyPro'">ParkyPro</title>
     <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Aplica el modo oscuro guardado ANTES de pintar la página (evita un destello blanco) -->
     <script>
         (function () {
@@ -39,287 +45,402 @@
         })();
     </script>
     <style>
-        body {
-            background-color: #eef1f6;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        /* =====================================================================
+           SISTEMA DE DISEÑO PARKYPRO (lo usan todas las pantallas)
+           Paleta: oscuro (barras), naranja (acción), crema (fondo),
+           durazno y lavanda (cajas suaves). Fuente: Inter.
+           La clase .btn-amarillo se conserva por compatibilidad: ahora es el botón naranja.
+           ===================================================================== */
+        :root {
+            --pp-oscuro: #1c1924;
+            --pp-oscuro-2: #2a2533;
+            --pp-oscuro-3: #3a3445;
+            --pp-naranja: #ff7a45;
+            --pp-naranja-hover: #f2652d;
+            --pp-cafe: #b8522a;
+            --pp-crema: #faf6f0;
+            --pp-durazno: #ffd9c8;
+            --pp-durazno-claro: #fff1ea;
+            --pp-lavanda: #ebe5f6;
+            --pp-texto: #1c1924;
+            --pp-gris: #6d6878;
+            --pp-borde: #ebe4da;
+            --pp-radio: 1rem;
+
+            --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --bs-body-bg: var(--pp-crema);
+            --bs-body-color: var(--pp-texto);
+            --bs-border-color: var(--pp-borde);
+            --bs-link-color-rgb: 184, 82, 42;
+            --bs-link-hover-color-rgb: 255, 122, 69;
         }
+
+        body {
+            background-color: var(--pp-crema);
+            font-family: var(--bs-body-font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .fw-bold {
+            letter-spacing: -0.02em;
+        }
+
+        /* Etiqueta pequeña en mayúsculas (ej. "SERVICIOS PARKYPRO") */
+        .etiqueta-seccion {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--pp-cafe);
+        }
+
+        /* Cuadro claro con el logo (el logo tiene fondo blanco) */
+        .logo-tile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: .65rem;
+            background: #fff;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 2px;
+        }
+
+        .logo-tile.sm { width: 30px; height: 30px; border-radius: .5rem; }
+        .logo-tile.lg { width: 72px; height: 72px; border-radius: 1rem; }
 
         /* ---- Barra superior ---- */
         .navbar-custom {
-            background-color: #121212;
-            border-bottom: 4px solid #ffc107;
+            background-color: var(--pp-oscuro);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .navbar-custom .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .titulo-modulo {
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.01em;
         }
 
         /* ---- Dashboard ---- */
         .dash-wrap {
-            background-color: #121212;
-            border-bottom: 4px solid #ffc107;
+            background-color: var(--pp-oscuro);
         }
 
         .kpi {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: .9rem;
+            background: var(--pp-oscuro-2);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--pp-radio);
             color: #fff;
             padding: .9rem 1.1rem;
             height: 100%;
         }
 
         .kpi .etiqueta {
-            font-size: .72rem;
+            font-size: .7rem;
             text-transform: uppercase;
-            letter-spacing: .07em;
-            color: #9fb3d1;
-            font-weight: 600;
+            letter-spacing: .1em;
+            color: #a9a2b6;
+            font-weight: 700;
         }
 
         .kpi .valor {
             font-size: 2rem;
             font-weight: 800;
             line-height: 1.1;
+            letter-spacing: -0.02em;
         }
 
         .kpi .valor small {
             font-size: 1rem;
             font-weight: 600;
-            color: #9fb3d1;
+            color: #a9a2b6;
         }
 
         .kpi .sub {
             font-size: .78rem;
-            color: #9fb3d1;
+            color: #a9a2b6;
         }
 
         .kpi .progress {
-            height: 8px;
-            background: rgba(255, 255, 255, 0.15);
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
         }
 
         .kpi-dinero .valor {
-            color: #ffc107;
+            color: var(--pp-naranja);
         }
 
         /* ---- Secciones (Reservas / Agregar / Servicios) ---- */
         .nav-secciones .nav-link {
-            color: #121212;
-            font-weight: 700;
+            color: var(--pp-texto);
+            font-weight: 600;
             background: #fff;
-            border: 1px solid #dde3ee;
-            padding: .6rem 1.3rem;
+            border: 1px solid var(--pp-borde);
+            border-radius: .7rem;
+            padding: .55rem 1.2rem;
         }
 
         .nav-secciones .nav-link:hover {
-            background: #fff7d6;
+            background: var(--pp-durazno-claro);
         }
 
         .nav-secciones .nav-link.active {
-            background: #ffc107;
-            border-color: #ffc107;
-            color: #121212;
+            background: var(--pp-oscuro);
+            border-color: var(--pp-oscuro);
+            color: #fff;
+        }
+
+        .nav-tabs {
+            border-bottom-color: var(--pp-borde);
         }
 
         .nav-tabs .nav-link {
-            color: #495057;
+            color: var(--pp-gris);
             font-weight: 600;
+            border: none;
         }
 
         .nav-tabs .nav-link.active {
-            color: #121212;
-            border-bottom: 3px solid #ffc107;
+            color: var(--pp-texto);
+            background: transparent;
+            border-bottom: 3px solid var(--pp-naranja);
             font-weight: 700;
         }
 
         /* ---- Botones ---- */
-        .btn-amarillo {
-            background-color: #ffc107;
-            border-color: #ffc107;
-            color: #121212;
+        .btn {
+            border-radius: .6rem;
+            font-weight: 600;
+        }
+
+        .btn-amarillo,
+        .btn-naranja {
+            background-color: var(--pp-naranja);
+            border-color: var(--pp-naranja);
+            color: var(--pp-oscuro);
             font-weight: 700;
         }
 
-        .btn-amarillo:hover {
-            background-color: #e0a800;
-            border-color: #d39e00;
-            color: #000000;
+        .btn-amarillo:hover, .btn-amarillo:focus-visible, .btn-amarillo:active,
+        .btn-naranja:hover, .btn-naranja:focus-visible, .btn-naranja:active {
+            background-color: var(--pp-naranja-hover) !important;
+            border-color: var(--pp-naranja-hover) !important;
+            color: var(--pp-oscuro) !important;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: var(--pp-cafe);
+            --bs-btn-border-color: #e9c3b1;
+            --bs-btn-hover-color: var(--pp-oscuro);
+            --bs-btn-hover-bg: var(--pp-durazno);
+            --bs-btn-hover-border-color: var(--pp-durazno);
+            --bs-btn-active-color: var(--pp-oscuro);
+            --bs-btn-active-bg: var(--pp-durazno);
+            --bs-btn-active-border-color: var(--pp-durazno);
+        }
+
+        .btn-outline-dark {
+            --bs-btn-color: var(--pp-texto);
+            --bs-btn-border-color: #d7cfc4;
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: var(--pp-oscuro);
+            --bs-btn-hover-border-color: var(--pp-oscuro);
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: var(--pp-oscuro);
+            --bs-btn-active-border-color: var(--pp-oscuro);
+        }
+
+        /* Botón oscuro con borde claro (sobre las barras oscuras) */
+        .btn-fantasma {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: transparent;
+        }
+
+        .btn-fantasma:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ---- Formularios ---- */
+        .form-control, .form-select {
+            border-radius: .6rem;
+            border-color: #e2dacf;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--pp-naranja);
+            box-shadow: 0 0 0 .2rem rgba(255, 122, 69, 0.22);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--pp-naranja);
+            border-color: var(--pp-naranja);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--pp-naranja);
+            box-shadow: 0 0 0 .2rem rgba(255, 122, 69, 0.22);
         }
 
         /* ---- Tarjetas y tablas ---- */
         .card-panel {
-            border: none;
-            border-radius: 1rem;
-            box-shadow: 0 6px 20px rgba(10, 25, 47, 0.08);
+            border: 1px solid var(--pp-borde);
+            border-radius: var(--pp-radio);
+            box-shadow: 0 1px 2px rgba(28, 25, 36, 0.04);
+            background: #fff;
         }
 
         .card-panel>.card-header {
-            background-color: #121212;
+            background-color: var(--pp-oscuro);
             color: #fff;
-            border-bottom: 4px solid #ffc107;
-            border-radius: 1rem 1rem 0 0 !important;
-            padding: .85rem 1.25rem;
+            border-bottom: none;
+            border-radius: calc(var(--pp-radio) - 1px) calc(var(--pp-radio) - 1px) 0 0 !important;
+            padding: .9rem 1.25rem;
             font-weight: 700;
         }
 
         .card-panel>.card-header i {
-            color: #ffc107;
+            color: var(--pp-naranja);
         }
 
         .table-custom th {
-            background-color: #121212 !important;
-            color: #ffffff !important;
+            background-color: var(--pp-oscuro) !important;
+            color: #fff !important;
+            font-weight: 600;
             white-space: nowrap;
         }
 
         /* ---- Pantallas de formulario / detalle (cliente y limpiador) ---- */
         .card-header-custom {
-            background-color: #121212;
-            color: #ffffff;
-            border-bottom: 5px solid #ffc107;
-            border-top-left-radius: 1rem !important;
-            border-top-right-radius: 1rem !important;
+            background-color: var(--pp-oscuro);
+            color: #fff;
+            border-bottom: none;
+            border-top-left-radius: var(--pp-radio) !important;
+            border-top-right-radius: var(--pp-radio) !important;
         }
 
         .card-custom {
-            border: none;
-            border-radius: 1rem;
-            box-shadow: 0 15px 35px rgba(10, 25, 47, 0.18);
+            border: 1px solid var(--pp-borde);
+            border-radius: var(--pp-radio);
+            box-shadow: 0 10px 30px rgba(28, 25, 36, 0.08);
         }
 
-        /* El pie siempre queda abajo, aunque la página tenga poco contenido */
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        /* ---- Alertas ---- */
+        .alert {
+            border-radius: .8rem;
         }
 
+        /* ---- Cajas suaves (resumen del pago, código del voucher) ---- */
+        .caja-suave {
+            background-color: var(--pp-durazno-claro);
+        }
+
+        /* ---- Pie de página (el pie siempre queda abajo) ---- */
         .pie {
             margin-top: auto;
-        }
-
-        /* ---- Pie de página ---- */
-        .pie {
-            background-color: #121212;
-            border-top: 4px solid #ffc107;
-            color: #c9ced6;
-        }
-
-        .pie h6 {
-            color: #ffc107;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            margin-bottom: 1rem;
+            background-color: var(--pp-oscuro);
+            color: #c9c3d3;
+            font-size: .9rem;
         }
 
         .pie a {
-            color: #c9ced6;
+            color: #c9c3d3;
             text-decoration: none;
         }
 
         .pie a:hover {
-            color: #ffc107;
-        }
-
-        .pie .columna {
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .pie .icono-redondo {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            font-size: 1.2rem;
-        }
-
-        .pie .icono-redondo:hover {
-            border-color: #ffc107;
-        }
-
-        .pie .copy {
-            border-top: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: .85rem;
-        }
-
-        /* En pantallas pequeñas las columnas del pie van una debajo de otra */
-        @media (max-width: 767.98px) {
-            .pie .columna {
-                border-left: none;
-                border-top: 1px solid rgba(255, 255, 255, 0.15);
-                padding-top: 1.25rem;
-            }
-        }
-
-        /* ---- Cajas grises claras (resumen del pago, código del voucher) ---- */
-        .caja-suave {
-            background-color: #f4f6fa;
+            color: var(--pp-naranja);
         }
 
         /* ===================== MODO OSCURO =====================
            Bootstrap 5.3 cambia casi todo solo con data-bs-theme="dark" en <html>
            (lo pone el botón "Modo oscuro"). Aquí se ajustan los colores propios. */
+        [data-bs-theme="dark"] {
+            --bs-body-bg: #13111a;
+            --bs-body-color: #ece8f2;
+            --bs-border-color: #2f2a38;
+            --pp-borde: #2f2a38;
+        }
+
         [data-bs-theme="dark"] body {
-            background-color: #0d0f12;
+            background-color: #13111a;
         }
 
         [data-bs-theme="dark"] .text-dark {
             color: var(--bs-body-color) !important;
         }
 
-        [data-bs-theme="dark"] .bg-white {
-            background-color: var(--bs-body-bg) !important;
+        [data-bs-theme="dark"] .bg-white,
+        [data-bs-theme="dark"] .card-panel {
+            background-color: #1d1a25 !important;
         }
 
         [data-bs-theme="dark"] .caja-suave {
-            background-color: #2b3035;
+            background-color: #2a2533;
         }
 
-        [data-bs-theme="dark"] .card-panel,
+        [data-bs-theme="dark"] .form-control,
+        [data-bs-theme="dark"] .form-select {
+            border-color: #3a3445;
+        }
+
         [data-bs-theme="dark"] .card-custom {
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-        }
-
-        [data-bs-theme="dark"] .card-panel[style*="#121212"] {
-            border-color: #3a3f45 !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         [data-bs-theme="dark"] .nav-secciones .nav-link {
-            background: #1e2227;
-            border-color: #343a40;
-            color: #e9ecef;
+            background: #1d1a25;
+            border-color: #2f2a38;
+            color: #ece8f2;
         }
 
         [data-bs-theme="dark"] .nav-secciones .nav-link:hover {
-            background: #2b2a1e;
+            background: #2a2533;
         }
 
         [data-bs-theme="dark"] .nav-secciones .nav-link.active {
-            background: #ffc107;
-            border-color: #ffc107;
-            color: #121212;
-        }
-
-        [data-bs-theme="dark"] .nav-tabs .nav-link {
-            color: #adb5bd;
+            background: var(--pp-naranja);
+            border-color: var(--pp-naranja);
+            color: var(--pp-oscuro);
         }
 
         [data-bs-theme="dark"] .nav-tabs .nav-link.active {
             color: #fff;
-            background-color: var(--bs-body-bg);
         }
 
-        /* Botones negros con borde (Carro/Moto, métodos de pago, Salida) */
         [data-bs-theme="dark"] .btn-outline-dark {
-            --bs-btn-color: #dee2e6;
-            --bs-btn-border-color: #6c757d;
-            --bs-btn-hover-color: #121212;
-            --bs-btn-hover-bg: #ffc107;
-            --bs-btn-hover-border-color: #ffc107;
-            --bs-btn-active-color: #121212;
-            --bs-btn-active-bg: #ffc107;
-            --bs-btn-active-border-color: #ffc107;
+            --bs-btn-color: #ece8f2;
+            --bs-btn-border-color: #4a4356;
+            --bs-btn-hover-color: var(--pp-oscuro);
+            --bs-btn-hover-bg: var(--pp-naranja);
+            --bs-btn-hover-border-color: var(--pp-naranja);
+            --bs-btn-active-color: var(--pp-oscuro);
+            --bs-btn-active-bg: var(--pp-naranja);
+            --bs-btn-active-border-color: var(--pp-naranja);
+        }
+
+        [data-bs-theme="dark"] .btn-outline-primary {
+            --bs-btn-color: #ffb08f;
+            --bs-btn-border-color: #5a3a2e;
         }
 
         /* ---- Impresión (voucher): solo se imprime el comprobante ---- */
@@ -345,35 +466,30 @@
     <!-- ===================== ENCABEZADO: barra + dashboard + secciones + mensajes ===================== -->
     <div th:fragment="header(seccion)" class="no-print">
 
-        <nav class="navbar navbar-dark navbar-custom px-4 py-3 shadow-sm">
-            <div class="container-fluid position-relative">
-                <span class="navbar-brand mb-0 h1 fw-bold d-flex align-items-center">
-                    <img th:src="@{/img/logo.png}" alt="ParkyPro" height="36" class="me-2"> ParkyPro
-                </span>
+        <nav class="navbar navbar-dark navbar-custom px-3 px-md-4 py-3">
+            <div class="container-xxl position-relative">
+                <a th:href="@{/}" class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+                    <span class="logo-tile"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
+                </a>
                 <!-- "Control" centrado en la barra -->
-                <span class="position-absolute top-50 start-50 translate-middle text-secondary fw-semibold"
-                    style="font-size: 2.25rem; letter-spacing: .05em;">Control</span>
-                <div class="d-flex align-items-center text-white">
-                    <span class="me-3 small">
+                <span class="titulo-modulo position-absolute top-50 start-50 translate-middle d-none d-md-inline">Control</span>
+                <div class="d-flex align-items-center gap-2 text-white">
+                    <span class="me-2 small d-none d-sm-inline">
                         <b th:text="${usuarioActual}"></b>
                     </span>
-                    <!-- Botón de modo oscuro justo encima de "Salir" -->
-                    <div class="d-flex flex-column gap-1">
-                        <button type="button" class="btn btn-outline-warning btn-sm text-nowrap" id="btnTema"
-                            title="Cambiar entre modo claro y oscuro">
-                            <i class="bi bi-moon-stars-fill me-1"></i><span>Modo oscuro</span>
-                        </button>
-                        <form th:action="@{/logout}" method="post" class="m-0">
-                            <button type="submit" class="btn btn-outline-light btn-sm w-100">
-                                Salir</button>
-                        </form>
-                    </div>
+                    <button type="button" class="btn btn-fantasma btn-sm text-nowrap" id="btnTema"
+                        title="Cambiar entre modo claro y oscuro">
+                        <i class="bi bi-moon-stars-fill me-1"></i><span>Modo oscuro</span>
+                    </button>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-naranja btn-sm">Salir</button>
+                    </form>
                 </div>
             </div>
         </nav>
 
         <!-- Dashboard fijo -->
-        <div class="dash-wrap py-3 shadow-sm">
+        <div class="dash-wrap py-3" th:if="${dash != null}">
             <div class="container-xxl">
                 <div th:replace="~{fragments/layout :: dashboard}"></div>
             </div>
@@ -462,56 +578,13 @@
     </div>
 
     <!-- ===================== PIE DE PÁGINA (todas las pantallas, también inicio.html) ===================== -->
-    <footer th:fragment="pie" class="pie pt-5 no-print">
-        <div class="container-xl px-3">
-
-            <div class="d-flex align-items-center mb-4">
-                <img th:src="@{/img/logo.png}" alt="" height="36" class="me-2">
-                <span class="text-white fw-bold fs-4">ParkyPro</span>
-            </div>
-
-            <div class="row g-4 pb-4">
-                <!-- Ubicación -->
-                <div class="col-md-3">
-                    <h6>Ubicación</h6>
-                    <p class="mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Calle 45 # 13-28</p>
-                    <p class="mb-1 ps-4">Bogotá, Colombia</p>
-                    <p class="mb-0 ps-4 small">Lunes a domingo, 6:00 a. m. – 10:00 p. m.</p>
-                </div>
-
-                <!-- Contacto -->
-                <div class="col-md-3 columna">
-                    <h6>Contacto</h6>
-                    <p class="mb-2"><i class="bi bi-telephone-fill text-warning me-2"></i>+57 300 123 4567</p>
-                    <p class="mb-2"><i class="bi bi-whatsapp text-warning me-2"></i>+57 601 745 2310</p>
-                    <p class="mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>servicio@parkypro.com</p>
-                </div>
-
-                <!-- Legal -->
-                <div class="col-md-3 columna">
-                    <h6>Legal</h6>
-                    <p class="mb-2"><a href="#"><i class="bi bi-file-earmark-text me-2"></i>Términos y condiciones</a></p>
-                    <p class="mb-0"><a href="#"><i class="bi bi-shield-check me-2"></i>Políticas de privacidad</a></p>
-                </div>
-
-                <!-- Descargar App + redes -->
-                <div class="col-md-3 columna">
-                    <h6>Descarga la App</h6>
-                    <div class="d-flex gap-2 mb-4">
-                        <a href="#" class="icono-redondo" title="Google Play"><i class="bi bi-google-play"></i></a>
-                        <a href="#" class="icono-redondo" title="App Store"><i class="bi bi-apple"></i></a>
-                    </div>
-                    <h6>Síguenos</h6>
-                    <div class="d-flex gap-2">
-                        <a href="#" class="icono-redondo" title="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="#" class="icono-redondo" title="Instagram"><i class="bi bi-instagram"></i></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="copy text-center py-3">
-                © 2026 ParkyPro. Todos los derechos reservados.
-            </div>
+    <footer th:fragment="pie" class="pie py-4 no-print">
+        <div class="container-xl px-3 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+            <a th:href="@{/}" class="d-flex align-items-center gap-2 text-white fw-bold fs-5">
+                <span class="logo-tile sm"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
+            </a>
+            <span class="text-center">Reservas de parqueadero y servicios de lavado</span>
+            <span>© 2026 ParkyPro</span>
         </div>
     </footer>
 
@@ -641,7 +714,8 @@
                 });
             })();
         </script>
-        <script th:inline="javascript">
+        <!-- Solo si hay dashboard (el cliente no lo tiene: ver ModeloGlobal) -->
+        <script th:inline="javascript" th:if="${dash != null}">
             (function () {
                 var url = /*[[@{/dashboard/fragmento}]]*/ '/dashboard/fragmento';
 

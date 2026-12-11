@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    FRAGMENTOS DEL MÓDULO CLIENTE.
+    Reutiliza de fragments/layout.html: head, mensajes, pie y scripts (estilos, modo oscuro, validaciones).
+    Lo propio del cliente es el encabezado: sin dashboard y con sus secciones.
+-->
+<body>
+
+    <!-- ===================== ENCABEZADO DEL CLIENTE ===================== -->
+    <div th:fragment="header(seccion)" class="no-print">
+
+        <nav class="navbar navbar-dark navbar-custom px-3 px-md-4 py-3">
+            <div class="container-xxl position-relative">
+                <a th:href="@{/}" class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+                    <span class="logo-tile"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
+                </a>
+                <span class="titulo-modulo position-absolute top-50 start-50 translate-middle d-none d-md-inline">Mi cuenta</span>
+                <div class="d-flex align-items-center gap-2 text-white">
+                    <span class="me-2 small d-none d-sm-inline">
+                        <b th:text="${usuarioActual}"></b>
+                    </span>
+                    <button type="button" class="btn btn-fantasma btn-sm text-nowrap" id="btnTema"
+                        title="Cambiar entre modo claro y oscuro">
+                        <i class="bi bi-moon-stars-fill me-1"></i><span>Modo oscuro</span>
+                    </button>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-naranja btn-sm">Salir</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Secciones del cliente -->
+        <div class="container-xxl mt-4">
+            <ul class="nav nav-pills nav-secciones gap-2">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${seccion == 'reservas'} ? 'active'"
+                        th:href="@{/cliente/reservas}">Mis reservas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${seccion == 'nueva'} ? 'active'"
+                        th:href="@{/cliente/reservas/nueva}">Nueva reserva</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${seccion == 'vehiculos'} ? 'active'"
+                        th:href="@{/cliente/vehiculos}">Mis vehículos</a>
+                </li>
+            </ul>
+        </div>
+
+        <div th:replace="~{fragments/layout :: mensajes}"></div>
+    </div>
+
+</body>
+</html>

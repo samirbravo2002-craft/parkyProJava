@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+
+    CREAR CUENTA DE CLIENTE (GET y POST /registro -> RegistroController). Es pública.
+    Datos: ${cliente} (ClienteForm del módulo control). Los errores de cada campo llegan en
+    BindingResult; los generales (documento o correo repetido) como errores globales.
+    Al terminar se va a /login?registrado para que el cliente inicie sesión.
+-->
+<head th:replace="~{fragments/layout :: head('Crear cuenta')}"></head>
+<body>
+
+    <style>
+        .registro-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+        }
+
+        .registro-card {
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--pp-borde);
+            box-shadow: 0 20px 50px rgba(28, 25, 36, 0.12);
+        }
+
+        .registro-lado {
+            background: var(--pp-oscuro);
+            color: #fff;
+        }
+
+        .registro-lado h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.045em;
+        }
+
+        .registro-lado h1 span {
+            color: var(--pp-naranja);
+        }
+
+        .registro-lado p,
+        .registro-lado li {
+            color: #c9c3d3;
+        }
+
+        .registro-lado .num {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: .4rem;
+            background: var(--pp-oscuro-3);
+            color: #ffb08f;
+            font-size: .7rem;
+            font-weight: 800;
+        }
+
+        [data-bs-theme="dark"] .registro-card {
+            background: #1d1a25;
+        }
+    </style>
+
+    <main class="registro-wrap">
+        <div class="container px-3">
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-10">
+                    <div class="registro-card">
+                        <div class="row g-0">
+
+                            <!-- Lado oscuro -->
+                            <div class="col-lg-4 registro-lado p-4 p-md-5 d-flex flex-column">
+                                <a th:href="@{/}" class="d-flex align-items-center gap-2 text-white fw-bold fs-5 text-decoration-none mb-5">
+                                    <span class="logo-tile"><img th:src="@{/img/logo.png}" alt=""></span> ParkyPro
+                                </a>
+                                <h1 class="mb-3">Crea tu<br><span>cuenta.</span></h1>
+                                <p class="small mb-4">Con tu cuenta puedes:</p>
+                                <ul class="list-unstyled small mb-0 d-grid gap-3">
+                                    <li class="d-flex gap-2 align-items-center"><span class="num">01</span> Registrar tus vehículos</li>
+                                    <li class="d-flex gap-2 align-items-center"><span class="num">02</span> Reservar tu cupo</li>
+                                    <li class="d-flex gap-2 align-items-center"><span class="num">03</span> Agregar un lavado</li>
+                                </ul>
+                            </div>
+
+                            <!-- Formulario -->
+                            <div class="col-lg-8 p-4 p-md-5">
+                                <div class="etiqueta-seccion mb-2">Nuevo cliente</div>
+                                <h2 class="fw-bold mb-4">Crear cuenta</h2>
+
+                                <form th:action="@{/registro}" th:object="${cliente}" method="post" novalidate>
+
+                                    <!-- Documento o correo repetido -->
+                                    <div class="alert alert-danger py-2 small" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                                        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold" for="nombre">Nombre</label>
+                                            <input type="text" class="form-control" th:field="*{nombre}" maxlength="20"
+                                                   data-solo="letras" autocomplete="given-name" th:errorclass="is-invalid" autofocus>
+                                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold" for="apellido">Apellido</label>
+                                            <input type="text" class="form-control" th:field="*{apellido}" maxlength="20"
+                                                   data-solo="letras" autocomplete="family-name" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{apellido}"></div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-semibold" for="tipoDocumento">Tipo de documento</label>
+                                            <select class="form-select" th:field="*{tipoDocumento}" th:errorclass="is-invalid">
+                                                <option value="">Selecciona…</option>
+                                                <option value="CC">Cédula de ciudadanía</option>
+                                                <option value="CE">Cédula de extranjería</option>
+                                                <option value="TI">Tarjeta de identidad</option>
+                                                <option value="PPT">PPT</option>
+                                            </select>
+                                            <div class="invalid-feedback" th:errors="*{tipoDocumento}"></div>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label class="form-label fw-semibold" for="noDocumento">Número de documento</label>
+                                            <input type="text" inputmode="numeric" class="form-control" th:field="*{noDocumento}"
+                                                   maxlength="10" data-solo="numeros" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{noDocumento}"></div>
+                                        </div>
+
+                                        <div class="col-md-7">
+                                            <label class="form-label fw-semibold" for="correo">Correo</label>
+                                            <input type="email" class="form-control" th:field="*{correo}" maxlength="100"
+                                                   placeholder="tucorreo@ejemplo.com" autocomplete="email" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{correo}"></div>
+                                            <div class="form-text">Con este correo vas a iniciar sesión.</div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-semibold" for="celular">Celular</label>
+                                            <input type="text" inputmode="numeric" class="form-control" th:field="*{celular}"
+                                                   maxlength="10" data-solo="numeros" autocomplete="tel" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{celular}"></div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold" for="contrasenia">Contraseña</label>
+                                            <input type="password" class="form-control" th:field="*{contrasenia}" maxlength="64"
+                                                   autocomplete="new-password" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{contrasenia}"></div>
+                                            <div class="form-text">Mínimo 8 caracteres, con al menos una letra y un número.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold" for="confirmarContrasenia">Confirmar contraseña</label>
+                                            <input type="password" class="form-control" th:field="*{confirmarContrasenia}" maxlength="64"
+                                                   autocomplete="new-password" th:errorclass="is-invalid">
+                                            <div class="invalid-feedback" th:errors="*{confirmarContrasenia}"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid mt-4">
+                                        <button type="submit" class="btn btn-naranja btn-lg">
+                                            Crear cuenta <i class="bi bi-arrow-right ms-1"></i>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <p class="text-center small text-secondary mt-4 mb-0">
+                                    ¿Ya tienes cuenta? <a th:href="@{/login}" class="fw-semibold">Inicia sesión</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
